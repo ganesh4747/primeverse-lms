@@ -54,9 +54,7 @@ DECLARE
 BEGIN
   UPDATE public.profiles
   SET 
-    current_day = LEAST(COALESCE(total_modules, 18), GREATEST(1, (CURRENT_DATE - (enroll_date AT TIME ZONE 'Asia/Kolkata')::date) + 1)),
-    modules_completed = LEAST(COALESCE(total_modules, 18) - 1, GREATEST(0, (CURRENT_DATE - (enroll_date AT TIME ZONE 'Asia/Kolkata')::date))),
-    program_progress = LEAST(100, ROUND((GREATEST(0, (CURRENT_DATE - (enroll_date AT TIME ZONE 'Asia/Kolkata')::date))::numeric / COALESCE(NULLIF(total_modules, 0), 18)::numeric) * 100))
+    current_day = LEAST(COALESCE(total_modules, 18), GREATEST(1, (CURRENT_DATE - (enroll_date AT TIME ZONE 'Asia/Kolkata')::date) + 1))
   WHERE 
     (status IS NULL OR status = 'active')
     AND (payment_status IN ('paid', 'free_access'))
@@ -75,9 +73,7 @@ DECLARE
 BEGIN
   UPDATE public.profiles
   SET 
-    current_day = LEAST(COALESCE(total_modules, 18), GREATEST(1, (CURRENT_DATE - (enroll_date AT TIME ZONE 'Asia/Kolkata')::date) + 1)),
-    modules_completed = LEAST(COALESCE(total_modules, 18) - 1, GREATEST(0, (CURRENT_DATE - (enroll_date AT TIME ZONE 'Asia/Kolkata')::date))),
-    program_progress = LEAST(100, ROUND((GREATEST(0, (CURRENT_DATE - (enroll_date AT TIME ZONE 'Asia/Kolkata')::date))::numeric / COALESCE(NULLIF(total_modules, 0), 18)::numeric) * 100))
+    current_day = LEAST(COALESCE(total_modules, 18), GREATEST(1, (CURRENT_DATE - (enroll_date AT TIME ZONE 'Asia/Kolkata')::date) + 1))
   WHERE 
     LOWER(email) = LOWER(target_email)
     AND current_day < LEAST(COALESCE(total_modules, 18), GREATEST(1, (CURRENT_DATE - (enroll_date AT TIME ZONE 'Asia/Kolkata')::date) + 1))

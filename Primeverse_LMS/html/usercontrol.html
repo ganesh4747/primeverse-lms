@@ -1433,13 +1433,42 @@
                 }
                 document.getElementById('modalUserAvatar').innerText = initials;
 
+                // Calculate real completed modules and progress strictly based on completed_lessons
+                let completedModulesCount = 0;
+                let progressPercentage = 0;
+
+                if (user.completed_lessons && user.completed_lessons.trim()) {
+                    const list = user.completed_lessons.split(',').map(s => s.trim()).filter(Boolean);
+                    const dayPartsCount = {};
+                    list.forEach(item => {
+                        const match = item.match(/Day\s*(\d+)\s*-\s*Part\s*(\d+)/i);
+                        if (match) {
+                            const day = match[1];
+                            if (!dayPartsCount[day]) dayPartsCount[day] = new Set();
+                            dayPartsCount[day].add(match[2]);
+                        }
+                    });
+                    Object.keys(dayPartsCount).forEach(day => {
+                        if (dayPartsCount[day].size >= 2) {
+                            completedModulesCount++;
+                        }
+                    });
+                    if (user.modules_completed && user.modules_completed > completedModulesCount) {
+                        completedModulesCount = user.modules_completed;
+                    }
+                    progressPercentage = Math.min(100, Math.round((completedModulesCount / (user.total_modules || 18)) * 100));
+                } else {
+                    completedModulesCount = 0;
+                    progressPercentage = 0;
+                }
+
                 document.getElementById('modalUserPhone').innerText = user.phone || 'Not provided';
                 document.getElementById('modalUserEnrollDate').innerText = user.enroll_date ? new Date(user.enroll_date).toLocaleDateString() : 'N/A';
                 document.getElementById('modalUserCourse').innerText = user.selected_course || 'None';
                 document.getElementById('modalUserStage').innerText = user.stage_title || 'None';
                 document.getElementById('modalUserDay').innerText = user.current_day != null ? user.current_day : '-';
-                document.getElementById('modalUserModules').innerText = `${user.modules_completed != null ? user.modules_completed : '-'} / ${user.total_modules != null ? user.total_modules : '-'}`;
-                document.getElementById('modalUserProgress').innerText = user.program_progress != null ? `${user.program_progress}%` : '-';
+                document.getElementById('modalUserModules').innerText = `${completedModulesCount} / ${user.total_modules != null ? user.total_modules : 18}`;
+                document.getElementById('modalUserProgress').innerText = `${progressPercentage}%`;
 
                 const pStatus = document.getElementById('modalUserPayment');
                 pStatus.innerText = user.payment_status || 'unpaid';

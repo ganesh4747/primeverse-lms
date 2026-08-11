@@ -870,13 +870,8 @@ async def send_progression_webhook(payload: WebhookPayload):
     # Sync database last_email_sent_day to avoid duplicate triggers
     if supabase_client:
         try:
-            modules_completed = current_day - 1
-            program_progress = int(round((modules_completed / 18) * 100))
-            
             update_payload = {
                 "last_email_sent_day": current_day,
-                "modules_completed": modules_completed,
-                "program_progress": program_progress,
                 "stage_title": lesson_title
             }
             supabase_client.table("profiles").update(update_payload).eq("email", email).execute()
@@ -962,8 +957,6 @@ async def send_daily_progression(
             if db_current_day > last_email_sent_day and db_current_day > 1:
                 # Get lesson title
                 lesson_title = LESSON_TITLES.get(db_current_day, f"Day {db_current_day} Module")
-                modules_completed = db_current_day - 1
-                program_progress = int(round((modules_completed / 18) * 100))
                 
                 # Send email synchronously to ensure we only update DB on success
                 process_and_send_progression_email(
@@ -975,8 +968,6 @@ async def send_daily_progression(
                 
                 # Sync database
                 update_payload = {
-                    "modules_completed": modules_completed,
-                    "program_progress": program_progress,
                     "stage_title": lesson_title
                 }
                 if has_last_email_column:
