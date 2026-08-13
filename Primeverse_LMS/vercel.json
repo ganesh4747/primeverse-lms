@@ -3,7 +3,10 @@
   "builds": [
     {
       "src": "email_service/main.py",
-      "use": "@vercel/python"
+      "use": "@vercel/python",
+      "config": {
+        "maxDuration": 60
+      }
     },
     {
       "src": "css/**",
@@ -39,11 +42,7 @@
       "dest": "/$1"
     }
   ],
-  "functions": {
-    "email_service/main.py": {
-      "maxDuration": 60
-    }
-  },
+
   "crons": [
     {
       "path": "/api/send-daily-progression",
