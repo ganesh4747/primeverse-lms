@@ -162,186 +162,182 @@ const server = http.createServer(async (req, res) => {
                     res.end(JSON.stringify({ status: 'queued', recipient: 'admin' }));
                     return;
                 } else if (payload.table === 'concept_messages') {
-                    console.log("Skipping email alert for concept feedback message (concept_messages) - notifications disabled.");
-                    res.writeHead(200, { 'Content-Type': 'application/json' });
-                    res.end(JSON.stringify({ status: 'skipped', reason: 'email notifications for feedback/chat messages are disabled' }));
-                    return;
+                    const sender_role = record.sender_role || 'student';
+                    const sender_name = record.sender_name || 'Student';
+                    const sender_email = record.sender_email;
+                    const message_text = record.message_text || '';
+                    const submission_id = record.submission_id;
+
+                    if (!message_text) {
+                        res.writeHead(200, { 'Content-Type': 'application/json' });
+                        res.end(JSON.stringify({ status: 'skipped', reason: 'empty message' }));
+                        return;
+                    }
+
+                    let concept_name = record.concept_name || "Unknown Concept";
+                    let module_name = record.module || record.module_name || "Unknown Module";
+                    let student_email = record.student_email || record.user_email || null;
+                    let student_name = record.student_name || record.user_name || "Student";
+
+                    if ((!student_email || concept_name === "Unknown Concept") && supabase && submission_id) {
+                        try {
+                            const { data, error } = await supabase
+                                .from('concept_submissions')
+                                .select('concept_name, module, user_email, user_name')
+                                .eq('id', submission_id);
+                            if (!error && data && data.length > 0) {
+                                if (concept_name === "Unknown Concept") {
+                                    concept_name = data[0].concept_name || concept_name;
+                                }
+                                if (module_name === "Unknown Module") {
+                                    module_name = data[0].module || module_name;
+                                }
+                                if (!student_email) {
+                                    student_email = data[0].user_email;
+                                }
+                                if (student_name === "Student") {
+                                    student_name = data[0].user_name || student_name;
+                                }
+                                console.log(`Resolved database context: Concept: '${concept_name}', Student: '${student_email}'`);
+                            }
+                        } catch (err) {
+                            console.error('Failed to query Supabase context:', err.message);
+                        }
+                    }
+
+                    if (sender_role === 'student') {
+                        // Fetch admins dynamically
+                        let adminEmails = [];
+                        if (supabase) {
+                            try {
+                                const { data, error } = await supabase.from('admins').select('email');
+                                if (!error && data) {
+                                    adminEmails = data.map(r => r.email).filter(Boolean);
+                                }
+                            } catch (err) {
+                                console.error('Failed to fetch admins from DB:', err.message);
+                            }
+                        }
+
+                        if (adminEmails.length === 0) {
+                            const rawAdminEmail = process.env.ADMIN_EMAIL || 'aashiqmustak5969@gmail.com';
+                            adminEmails = rawAdminEmail.split(',').map(e => e.trim()).filter(Boolean);
+                        }
+
+                        printMessageEmailFlow({
+                            transportType: 'HTTP Webhook Server',
+                            senderRole: sender_role,
+                            senderName: sender_name,
+                            senderEmail: sender_email,
+                            conceptName: concept_name,
+                            moduleName: module_name,
+                            messageText: message_text,
+                            recipients: adminEmails,
+                            status: 'SENDING'
+                        });
+
+                        const subject = `New support message from ${sender_name} (Concept: ${concept_name})`;
+                        const html = renderTemplate('admin_message_alert.html', {
+                            sender_name,
+                            sender_email,
+                            message_text,
+                            concept_name,
+                            module_name,
+                            workspace_url: process.env.LMS_WORKSPACE_URL || 'https://www.primeverseportal.pro/html/oneonecommunity.html'
+                        });
+
+                        let adminSentSuccess = [];
+                        let adminSentFail = [];
+                        for (const email of adminEmails) {
+                            try {
+                                await sendEmail(email, subject, html);
+                                adminSentSuccess.push(email);
+                            } catch (err) {
+                                console.error(`Failed to send message alert to admin ${email}:`, err.message);
+                                adminSentFail.push(email);
+                            }
+                        }
+
+                        printMessageEmailFlow({
+                            transportType: 'HTTP Webhook Server',
+                            senderRole: sender_role,
+                            senderName: sender_name,
+                            senderEmail: sender_email,
+                            conceptName: concept_name,
+                            moduleName: module_name,
+                            messageText: message_text,
+                            recipients: adminEmails,
+                            status: `SENT (${adminSentSuccess.length} Succeeded, ${adminSentFail.length} Failed)`
+                        });
+
+                        res.writeHead(202, { 'Content-Type': 'application/json' });
+                        res.end(JSON.stringify({ status: 'queued', recipient: 'admin' }));
+                    } else if (sender_role === 'admin' || sender_role === 'mentor' || sender_role === 'system') {
+                        // Check if this is the generic system auto-reply message ("Thanks for providing additional details...")
+                        if (sender_role === 'system' && message_text.includes("Thanks for providing additional details")) {
+                            console.log("Skipping student notification for automatic system comment.");
+                            res.writeHead(200, { 'Content-Type': 'application/json' });
+                            res.end(JSON.stringify({ status: 'skipped', reason: 'system auto-reply email skipped to prevent spam' }));
+                            return;
+                        }
+
+                        if (!student_email) {
+                            res.writeHead(400, { 'Content-Type': 'application/json' });
+                            res.end(JSON.stringify({ status: 'skipped', reason: 'could not resolve student email' }));
+                            return;
+                        }
+
+                        printMessageEmailFlow({
+                            transportType: 'HTTP Webhook Server',
+                            senderRole: sender_role,
+                            senderName: sender_name,
+                            senderEmail: sender_email,
+                            conceptName: concept_name,
+                            moduleName: module_name,
+                            messageText: message_text,
+                            recipients: [student_email],
+                            status: 'SENDING'
+                        });
+
+                        const subject = `New reply from your PrimeVerse Mentor (Concept: ${concept_name})`;
+                        const html = renderTemplate('student_message_alert.html', {
+                            student_name,
+                            message_text,
+                            concept_name,
+                            module_name,
+                            workspace_url: process.env.LMS_WORKSPACE_URL || 'https://www.primeverseportal.pro/html/oneonecommunity.html'
+                        });
+
+                        let sendStatus = 'SENT';
+                        try {
+                            await sendEmail(student_email, subject, html);
+                        } catch (err) {
+                            sendStatus = `FAILED: ${err.message}`;
+                        }
+
+                        printMessageEmailFlow({
+                            transportType: 'HTTP Webhook Server',
+                            senderRole: sender_role,
+                            senderName: sender_name,
+                            senderEmail: sender_email,
+                            conceptName: concept_name,
+                            moduleName: module_name,
+                            messageText: message_text,
+                            recipients: [student_email],
+                            status: sendStatus
+                        });
+
+                        res.writeHead(202, { 'Content-Type': 'application/json' });
+                        res.end(JSON.stringify({ status: 'queued', recipient: 'student' }));
+                    } else {
+                        console.log(`Skipping notification: unsupported sender role '${sender_role}'`);
+                        res.writeHead(200, { 'Content-Type': 'application/json' });
+                        res.end(JSON.stringify({ status: 'skipped', reason: `unsupported sender_role: ${sender_role}` }));
+                    }
                 } else {
                     res.writeHead(200, { 'Content-Type': 'application/json' });
                     res.end(JSON.stringify({ status: 'skipped', reason: 'unsupported table' }));
                     return;
-                }
-                const sender_role = record.sender_role;
-                const sender_name = record.sender_name || 'Student';
-                const sender_email = record.sender_email;
-                const message_text = record.message_text || '';
-                const submission_id = record.submission_id;
-
-                if (!message_text) {
-                    res.writeHead(200, { 'Content-Type': 'application/json' });
-                    res.end(JSON.stringify({ status: 'skipped', reason: 'empty message' }));
-                    return;
-                }
-
-                let concept_name = record.concept_name || "Unknown Concept";
-                let module_name = record.module || record.module_name || "Unknown Module";
-                let student_email = record.student_email || record.user_email || null;
-                let student_name = record.student_name || record.user_name || "Student";
-
-                if ((!student_email || concept_name === "Unknown Concept") && supabase && submission_id) {
-                    try {
-                        const { data, error } = await supabase
-                            .from('concept_submissions')
-                            .select('concept_name, module, user_email, user_name')
-                            .eq('id', submission_id);
-                        if (!error && data && data.length > 0) {
-                            if (concept_name === "Unknown Concept") {
-                                concept_name = data[0].concept_name || concept_name;
-                            }
-                            if (module_name === "Unknown Module") {
-                                module_name = data[0].module || module_name;
-                            }
-                            if (!student_email) {
-                                student_email = data[0].user_email;
-                            }
-                            if (student_name === "Student") {
-                                student_name = data[0].user_name || student_name;
-                            }
-                            console.log(`Resolved database context: Concept: '${concept_name}', Student: '${student_email}'`);
-                        }
-                    } catch (err) {
-                        console.error('Failed to query Supabase context:', err.message);
-                    }
-                }
-
-                if (sender_role === 'student') {
-                    // Fetch admins dynamically
-                    let adminEmails = [];
-                    if (supabase) {
-                        try {
-                            const { data, error } = await supabase.from('admins').select('email');
-                            if (!error && data) {
-                                adminEmails = data.map(r => r.email).filter(Boolean);
-                            }
-                        } catch (err) {
-                            console.error('Failed to fetch admins from DB:', err.message);
-                        }
-                    }
-
-                    if (adminEmails.length === 0) {
-                        const rawAdminEmail = process.env.ADMIN_EMAIL || 'aashiqmustak5969@gmail.com';
-                        adminEmails = rawAdminEmail.split(',').map(e => e.trim()).filter(Boolean);
-                    }
-
-                    printMessageEmailFlow({
-                        transportType: 'HTTP Webhook Server',
-                        senderRole: sender_role,
-                        senderName: sender_name,
-                        senderEmail: sender_email,
-                        conceptName: concept_name,
-                        moduleName: module_name,
-                        messageText: message_text,
-                        recipients: adminEmails,
-                        status: 'SENDING'
-                    });
-
-                    const subject = `New support message from ${sender_name} (Concept: ${concept_name})`;
-                    const html = renderTemplate('admin_message_alert.html', {
-                        sender_name,
-                        sender_email,
-                        message_text,
-                        concept_name,
-                        module_name,
-                        workspace_url: process.env.LMS_WORKSPACE_URL || 'https://www.primeverseportal.pro/html/oneonecommunity.html'
-                    });
-
-                    let adminSentSuccess = [];
-                    let adminSentFail = [];
-                    for (const email of adminEmails) {
-                        try {
-                            await sendEmail(email, subject, html);
-                            adminSentSuccess.push(email);
-                        } catch (err) {
-                            console.error(`Failed to send message alert to admin ${email}:`, err.message);
-                            adminSentFail.push(email);
-                        }
-                    }
-
-                    printMessageEmailFlow({
-                        transportType: 'HTTP Webhook Server',
-                        senderRole: sender_role,
-                        senderName: sender_name,
-                        senderEmail: sender_email,
-                        conceptName: concept_name,
-                        moduleName: module_name,
-                        messageText: message_text,
-                        recipients: adminEmails,
-                        status: `SENT (${adminSentSuccess.length} Succeeded, ${adminSentFail.length} Failed)`
-                    });
-
-                    res.writeHead(202, { 'Content-Type': 'application/json' });
-                    res.end(JSON.stringify({ status: 'queued', recipient: 'admin' }));
-                } else if (sender_role === 'admin' || sender_role === 'mentor' || sender_role === 'system') {
-                    // Check if this is the generic system auto-reply message ("Thanks for providing additional details...")
-                    if (sender_role === 'system' && message_text.includes("Thanks for providing additional details")) {
-                        console.log("Skipping student notification for automatic system comment.");
-                        res.writeHead(200, { 'Content-Type': 'application/json' });
-                        res.end(JSON.stringify({ status: 'skipped', reason: 'system auto-reply email skipped to prevent spam' }));
-                        return;
-                    }
-
-                    if (!student_email) {
-                        res.writeHead(400, { 'Content-Type': 'application/json' });
-                        res.end(JSON.stringify({ status: 'skipped', reason: 'could not resolve student email' }));
-                        return;
-                    }
-
-                    printMessageEmailFlow({
-                        transportType: 'HTTP Webhook Server',
-                        senderRole: sender_role,
-                        senderName: sender_name,
-                        senderEmail: sender_email,
-                        conceptName: concept_name,
-                        moduleName: module_name,
-                        messageText: message_text,
-                        recipients: [student_email],
-                        status: 'SENDING'
-                    });
-
-                    const subject = `New reply from your PrimeVerse Mentor (Concept: ${concept_name})`;
-                    const html = renderTemplate('student_message_alert.html', {
-                        student_name,
-                        message_text,
-                        concept_name,
-                        module_name,
-                        workspace_url: process.env.LMS_WORKSPACE_URL || 'https://www.primeverseportal.pro/html/oneonecommunity.html'
-                    });
-
-                    let sendStatus = 'SENT';
-                    try {
-                        await sendEmail(student_email, subject, html);
-                    } catch (err) {
-                        sendStatus = `FAILED: ${err.message}`;
-                    }
-
-                    printMessageEmailFlow({
-                        transportType: 'HTTP Webhook Server',
-                        senderRole: sender_role,
-                        senderName: sender_name,
-                        senderEmail: sender_email,
-                        conceptName: concept_name,
-                        moduleName: module_name,
-                        messageText: message_text,
-                        recipients: [student_email],
-                        status: sendStatus
-                    });
-
-                    res.writeHead(202, { 'Content-Type': 'application/json' });
-                    res.end(JSON.stringify({ status: 'queued', recipient: 'student' }));
-                } else {
-                    console.log(`Skipping notification: unsupported sender role '${sender_role}'`);
-                    res.writeHead(200, { 'Content-Type': 'application/json' });
-                    res.end(JSON.stringify({ status: 'skipped', reason: `unsupported sender_role: ${sender_role}` }));
                 }
             } catch (err) {
                 console.error('Error handling request:', err.message);

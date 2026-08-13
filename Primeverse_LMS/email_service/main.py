@@ -430,7 +430,7 @@ def process_and_send_admin_submission_alert(student_name: str, student_email: st
             admin_emails = [email.strip() for email in ADMIN_EMAIL.split(",") if email.strip()]
             
         for admin_email in admin_emails:
-            send_smtp_email(admin_email, subject, html_body)
+            send_email(admin_email, subject, html_body)
     except Exception as e:
         logger.error(f"Background task failed to process admin submission alert: {str(e)}")
 
@@ -478,7 +478,7 @@ def process_and_send_admin_message_alert(sender_name: str, sender_email: str, me
         fail_count = 0
         for admin_email in admin_emails:
             try:
-                send_smtp_email(admin_email, subject, html_body)
+                send_email(admin_email, subject, html_body)
                 success_count += 1
             except Exception as send_err:
                 logger.error(f"Failed to send admin alert to {admin_email}: {str(send_err)}")
@@ -551,7 +551,7 @@ def process_and_send_student_message_alert(student_name: str, student_email: str
         )
         status_str = "SENT"
         try:
-            send_smtp_email(student_email, subject, html_body)
+            send_email(student_email, subject, html_body)
         except Exception as send_err:
             logger.error(f"Failed to send student alert to {student_email}: {str(send_err)}")
             status_str = f"FAILED: {str(send_err)}"
@@ -693,12 +693,75 @@ async def send_admin_alert_webhook(payload: WebhookPayload):
         }
         
     elif payload.table == "concept_messages":
-        logger.info("Skipping email alert for concept feedback message (concept_messages) - notifications disabled.")
-        return {
-            "status": "skipped",
-            "table": "concept_messages",
-            "reason": "email notifications for feedback/chat messages are disabled"
-        }
+        sender_email = record.get("sender_email")
+        sender_name = record.get("sender_name") or "Student"
+        sender_role = record.get("sender_role") or "student"
+        message_text = record.get("message_text") or ""
+        submission_id = record.get("submission_id")
+        
+        if not message_text:
+            logger.info("Empty message body, skipping alert.")
+            return {"status": "skipped", "reason": "empty message_text"}
+            
+        # Fetch ticket details to populate concept/module context
+        concept_name = "Unknown Concept"
+        module_name = "Unknown Module"
+        student_email = None
+        student_name = "Student"
+        
+        if supabase_client and submission_id:
+            try:
+                res = supabase_client.table("concept_submissions").select("concept_name, module, user_email, user_name").eq("id", submission_id).execute()
+                if res.data and len(res.data) > 0:
+                    concept_name = res.data[0].get("concept_name") or concept_name
+                    module_name = res.data[0].get("module") or module_name
+                    student_email = res.data[0].get("user_email")
+                    student_name = res.data[0].get("user_name") or student_name
+                    logger.info(f"Resolved concept '{concept_name}' and student '{student_email}' for message alert.")
+            except Exception as e:
+                logger.error(f"Failed to fetch submission context for message alert: {str(e)}")
+                
+        # If message is from student, alert the admin
+        if sender_role == "student":
+            logger.info(f"Sending message admin alert from student {sender_name} ({sender_email})")
+            process_and_send_admin_message_alert(
+                sender_name,
+                sender_email,
+                message_text,
+                concept_name,
+                module_name
+            )
+            return {
+                "status": "sent",
+                "table": "concept_messages",
+                "recipient": "admin",
+                "message": "Admin message alert email sent."
+            }
+        # If message is from admin/mentor, alert the student
+        else:
+            # Check if this is the generic system auto-reply message ("Thanks for providing additional details...")
+            if sender_role == "system" and "Thanks for providing additional details" in message_text:
+                logger.info("Skipping student notification for automatic system comment.")
+                return {"status": "skipped", "reason": "system auto-reply email skipped to prevent spam"}
+
+            if not student_email:
+                logger.warning("Could not resolve student email. Skipping student notification.")
+                return {"status": "skipped", "reason": "could not resolve student email"}
+                
+            logger.info(f"Sending message student alert for student {student_name} ({student_email})")
+            process_and_send_student_message_alert(
+                student_name,
+                student_email,
+                message_text,
+                concept_name,
+                module_name
+            )
+            return {
+                "status": "sent",
+                "table": "concept_messages",
+                "recipient": "student",
+                "message": "Student message alert email sent."
+            }
         
     else:
         raise HTTPException(
@@ -717,6 +780,12 @@ async def send_broadcast_webhook(payload: WebhookPayload):
     if payload.type != "INSERT":
         logger.info(f"Skipping alert. Only trigger on 'INSERT' (got: {payload.type}).")
         return {"status": "skipped", "reason": "non-insert event"}
+        
+    if payload.table != "community_messages":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Unsupported table for broadcast: '{payload.table}'."
+        )
         
     if not payload.record:
         raise HTTPException(
