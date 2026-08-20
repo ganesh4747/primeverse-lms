@@ -3454,6 +3454,75 @@
             text-align: left;
         }
 
+        /* Chat Message Image Card */
+        .chat-message-image-card {
+            max-width: 380px;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.3);
+            position: relative;
+            cursor: pointer;
+            margin-bottom: 0.5rem;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .chat-message-image-card:only-child,
+        .chat-bubble-content > .chat-message-image-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .chat-message-image-card:hover {
+            transform: scale(1.015);
+            border-color: rgba(212, 175, 55, 0.4);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        .chat-message-image-card img {
+            width: 100%;
+            max-height: 280px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .chat-message-image-overlay {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 6px;
+            padding: 3px 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--white);
+            font-size: 0.68rem;
+            font-weight: 600;
+            pointer-events: none;
+            opacity: 0.85;
+            transition: opacity 0.2s;
+        }
+
+        .chat-message-image-card:hover .chat-message-image-overlay {
+            opacity: 1;
+            background: rgba(0, 0, 0, 0.85);
+            color: var(--gold);
+        }
+
+        .chat-message-image-overlay i {
+            width: 11px;
+            height: 11px;
+        }
+
+        .chat-message-paragraph {
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
         .chat-input-container {
             padding: 1.25rem 1.5rem;
             border-top: 1px solid rgba(255, 255, 255, 0.05);
@@ -6697,6 +6766,39 @@
                             }
                         }
 
+                        // Automatically insert initial mentor acknowledgment message
+                        const initialMentorMessage = {
+                            submission_id: submissionData.id,
+                            sender_email: 'mentor@primeverse.pro',
+                            sender_name: 'PrimeVerse Mentor',
+                            sender_role: 'system',
+                            message_text: "Thanks for providing additional details! Your comment has been synced to the mentor ticket thread. We'll reply shortly."
+                        };
+
+                        if (supabase && submissionData.id && !submissionData.id.startsWith('loc_')) {
+                            try {
+                                await supabase
+                                    .from('concept_messages')
+                                    .insert([initialMentorMessage]);
+                                console.log('Successfully inserted initial mentor message into Supabase concept_messages.');
+                            } catch (msgErr) {
+                                console.error('Failed to insert initial mentor message into Supabase:', msgErr);
+                            }
+                        }
+
+                        // Cache initial message in LocalStorage
+                        try {
+                            const msgKey = `concept_messages_${submissionData.id}`;
+                            const initialLocalMsgs = [{
+                                sender: 'system',
+                                text: initialMentorMessage.message_text,
+                                time: new Date().toISOString()
+                            }];
+                            localStorage.setItem(msgKey, JSON.stringify(initialLocalMsgs));
+                        } catch (cacheErr) {
+                            console.error('Failed to cache initial mentor message locally:', cacheErr);
+                        }
+
                         // Success Actions
                         // Reset Form
                         conceptSubmissionForm.reset();
@@ -7016,6 +7118,62 @@
                         }));
                     }
 
+                    // Helper to parse message text into image URL and clean text
+                    const parseChatMessage = (text) => {
+                        let imageUrl = null;
+                        let cleanText = (text || '').trim();
+                        if (!cleanText) return { imageUrl: null, cleanText: '' };
+
+                        const imgMatch = cleanText.match(/\[IMAGE:(.*?)\]/i);
+                        if (imgMatch) {
+                            imageUrl = imgMatch[1].trim();
+                            cleanText = cleanText.replace(/\[IMAGE:.*?\]/i, '').trim();
+                        } else if (cleanText.startsWith('data:image/') || (cleanText.startsWith('http') && cleanText.match(/\.(jpeg|jpg|gif|png|webp)(\?.*)?$/i))) {
+                            imageUrl = cleanText;
+                            cleanText = '';
+                        }
+                        return { imageUrl, cleanText };
+                    };
+
+                    const renderBubbleContent = (rawText) => {
+                        const { imageUrl, cleanText } = parseChatMessage(rawText);
+                        let html = '';
+
+                        if (imageUrl) {
+                            const safeUrl = imageUrl.replace(/"/g, '&quot;');
+                            html += `
+                                <div class="chat-message-image-card" onclick="window.openZoomModal('${safeUrl}')">
+                                    <img src="${safeUrl}" alt="Attached Screenshot / Chart" loading="lazy" />
+                                    <div class="chat-message-image-overlay">
+                                        <i data-lucide="maximize-2"></i>
+                                        <span>Expand</span>
+                                    </div>
+                                </div>
+                            `;
+                        }
+
+                        if (cleanText) {
+                            const escapedText = cleanText
+                                .replace(/&/g, "&amp;")
+                                .replace(/</g, "&lt;")
+                                .replace(/>/g, "&gt;")
+                                .replace(/"/g, "&quot;")
+                                .replace(/'/g, "&#039;");
+                            html += `<p class="chat-message-paragraph">${escapedText}</p>`;
+                        }
+
+                        return html || '<p class="chat-message-paragraph"></p>';
+                    };
+
+                    if (dbMessages.length === 0) {
+                        dbMessages = [{
+                            sender_role: 'system',
+                            sender_name: 'PrimeVerse Mentor',
+                            message_text: "Thanks for providing additional details! Your comment has been synced to the mentor ticket thread. We'll reply shortly.",
+                            created_at: submission.created_at || new Date().toISOString()
+                        }];
+                    }
+
                     // Render in DOM
                     log.innerHTML = '';
                     log.appendChild(studentMsg);
@@ -7024,11 +7182,12 @@
                         const bubble = document.createElement('div');
                         bubble.className = `chat-message-bubble ${msg.sender_role || 'student'}`;
                         const displayTime = msg.created_at ? new Date(msg.created_at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '';
+                        const contentHtml = renderBubbleContent(msg.message_text);
 
                         bubble.innerHTML = `
                             <span class="chat-message-sender-name">${msg.sender_name || 'You'}</span>
                             <div class="chat-bubble-content">
-                                <p>${msg.message_text}</p>
+                                ${contentHtml}
                             </div>
                             <span class="chat-message-time">${displayTime}</span>
                         `;
@@ -7042,6 +7201,24 @@
                 }
 
                 if (window.lucide) window.lucide.createIcons();
+            };
+
+            window.openZoomModal = function(url) {
+                const modal = document.getElementById('conceptZoomModal');
+                const img = document.getElementById('conceptZoomImg');
+                if (modal && img && url) {
+                    img.src = url;
+                    modal.style.display = 'flex';
+                    setTimeout(() => modal.classList.add('active'), 10);
+                }
+            };
+
+            window.closeZoomModal = function() {
+                const modal = document.getElementById('conceptZoomModal');
+                if (modal) {
+                    modal.classList.remove('active');
+                    setTimeout(() => { modal.style.display = 'none'; }, 300);
+                }
             };
 
             window.toggleDetailsDrawer = function () {
@@ -7132,10 +7309,11 @@
                     const log = document.getElementById('chatMessagesLog');
                     const bubble = document.createElement('div');
                     bubble.className = `chat-message-bubble ${newMsg.sender_role}`;
+                    const contentHtml = renderBubbleContent(newMsg.message_text);
                     bubble.innerHTML = `
                         <span class="chat-message-sender-name">${newMsg.sender_name}</span>
                         <div class="chat-bubble-content">
-                            <p>${newMsg.message_text}</p>
+                            ${contentHtml}
                         </div>
                         <span class="chat-message-time">${new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}</span>
                     `;
