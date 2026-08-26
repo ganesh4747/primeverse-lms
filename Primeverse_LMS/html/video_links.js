@@ -249,20 +249,20 @@ const lessonsDatabase = {
         title: "Expansion & Retracement ,  Internal & External Market Structure",
         part1: {
             title: "Day 08 - Part 1: Understanding Expansion & Retracing",
-            src: "https://drive.google.com/file/d/14mjfSyMd9ZXJrd6FjgAklM8CHBhqE_hF/view?usp=sharing",
-            qualityLinks: {
-                "1080p": "https://drive.google.com/file/d/14mjfSyMd9ZXJrd6FjgAklM8CHBhqE_hF/view?usp=sharing",
-                "720p": "https://drive.google.com/file/d/14mjfSyMd9ZXJrd6FjgAklM8CHBhqE_hF/view?usp=sharing",
-                "480p": "https://drive.google.com/file/d/14mjfSyMd9ZXJrd6FjgAklM8CHBhqE_hF/view?usp=sharing"
-            }
-        },
-        part2: {
-            title: "Day 08 - Part 2: Internal & External Market Structure",
             src: "https://drive.google.com/file/d/13jWJfmPsCWHWdC2nYdiAcVToAv65AWHA/view?usp=sharing",
             qualityLinks: {
                 "1080p": "https://drive.google.com/file/d/13jWJfmPsCWHWdC2nYdiAcVToAv65AWHA/view?usp=sharing",
                 "720p": "https://drive.google.com/file/d/13jWJfmPsCWHWdC2nYdiAcVToAv65AWHA/view?usp=sharing",
                 "480p": "https://drive.google.com/file/d/13jWJfmPsCWHWdC2nYdiAcVToAv65AWHA/view?usp=sharing"
+            }
+        },
+        part2: {
+            title: "Day 08 - Part 2: Internal & External Market Structure",
+            src: "https://drive.google.com/file/d/14mjfSyMd9ZXJrd6FjgAklM8CHBhqE_hF/view?usp=sharing",
+            qualityLinks: {
+                "1080p": "https://drive.google.com/file/d/14mjfSyMd9ZXJrd6FjgAklM8CHBhqE_hF/view?usp=sharing",
+                "720p": "https://drive.google.com/file/d/14mjfSyMd9ZXJrd6FjgAklM8CHBhqE_hF/view?usp=sharing",
+                "480p": "https://drive.google.com/file/d/14mjfSyMd9ZXJrd6FjgAklM8CHBhqE_hF/view?usp=sharing"
             }
         }
     },
