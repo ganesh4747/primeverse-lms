@@ -279,11 +279,11 @@ const lessonsDatabase = {
         },
         part2: {
             title: "Day 09 - Part 2: Strong & Weak Highs & Lows",
-            src: "https://drive.google.com/file/d/19i9_JTo8QLUYl1Gqx3geGis7hWDddVTn/view?usp=sharing",
+            src: "https://drive.google.com/file/d/1mNvI2GvuiJc3RgN2BgCaQL0DyRUCKHR8/view?usp=drive_link",
             qualityLinks: {
-                "1080p": "https://drive.google.com/file/d/19i9_JTo8QLUYl1Gqx3geGis7hWDddVTn/view?usp=sharing",
-                "720p": "https://drive.google.com/file/d/19i9_JTo8QLUYl1Gqx3geGis7hWDddVTn/view?usp=sharing",
-                "480p": "https://drive.google.com/file/d/19i9_JTo8QLUYl1Gqx3geGis7hWDddVTn/view?usp=sharing"
+                "1080p": "https://drive.google.com/file/d/1mNvI2GvuiJc3RgN2BgCaQL0DyRUCKHR8/view?usp=drive_link",
+                "720p": "https://drive.google.com/file/d/1mNvI2GvuiJc3RgN2BgCaQL0DyRUCKHR8/view?usp=drive_link",
+                "480p": "https://drive.google.com/file/d/1mNvI2GvuiJc3RgN2BgCaQL0DyRUCKHR8/view?usp=drive_link"
             }
         }
     },
@@ -291,11 +291,11 @@ const lessonsDatabase = {
         title: "Fibonacci Optimal Trade Entry (OTE)",
         part1: {
             title: "Day 10 - Part 1: Understanding Fibonacci OTE Levels",
-            src: "https://drive.google.com/file/d/1mb8dHAdj9RZ0ZOV8csatduX4xeIeK3su/view?usp=sharing",
+            src: "https://drive.google.com/file/d/1czIjHXMRMu3a5pR48F1bBXnjUkSnB6LN/view?usp=sharing",
             qualityLinks: {
-                "1080p": "https://drive.google.com/file/d/1mb8dHAdj9RZ0ZOV8csatduX4xeIeK3su/view?usp=sharing",
-                "720p": "https://drive.google.com/file/d/1mb8dHAdj9RZ0ZOV8csatduX4xeIeK3su/view?usp=sharing",
-                "480p": "https://drive.google.com/file/d/1mb8dHAdj9RZ0ZOV8csatduX4xeIeK3su/view?usp=sharing"
+                "1080p": "https://drive.google.com/file/d/1czIjHXMRMu3a5pR48F1bBXnjUkSnB6LN/view?usp=sharing",
+                "720p": "https://drive.google.com/file/d/1czIjHXMRMu3a5pR48F1bBXnjUkSnB6LN/view?usp=sharing",
+                "480p": "https://drive.google.com/file/d/1czIjHXMRMu3a5pR48F1bBXnjUkSnB6LN/view?usp=sharing"
             }
         }
     },
@@ -303,11 +303,11 @@ const lessonsDatabase = {
         title: "Structure Break, Liquidity, Stop Hunt & Failure Swing",
         part1: {
             title: "Day 11 - Part 1: Structure Break & Liquidity Concepts",
-            src: "https://drive.google.com/file/d/14r6mRR81RjkdYXUV0xad1mCUlJ3WnmRe/view?usp=sharing",
+            src: "https://drive.google.com/file/d/1DdD3UhiC5o6KUyPpi5YBB-Q32KRCRaHt/view?usp=sharing",
             qualityLinks: {
-                "1080p": "https://drive.google.com/file/d/14r6mRR81RjkdYXUV0xad1mCUlJ3WnmRe/view?usp=sharing",
-                "720p": "https://drive.google.com/file/d/14r6mRR81RjkdYXUV0xad1mCUlJ3WnmRe/view?usp=sharing",
-                "480p": "https://drive.google.com/file/d/14r6mRR81RjkdYXUV0xad1mCUlJ3WnmRe/view?usp=sharing"
+                "1080p": "https://drive.google.com/file/d/1DdD3UhiC5o6KUyPpi5YBB-Q32KRCRaHt/view?usp=sharing",
+                "720p": "https://drive.google.com/file/d/1DdD3UhiC5o6KUyPpi5YBB-Q32KRCRaHt/view?usp=sharing",
+                "480p": "https://drive.google.com/file/d/1DdD3UhiC5o6KUyPpi5YBB-Q32KRCRaHt/view?usp=sharing"
             }
         },
         part2: {
@@ -366,11 +366,11 @@ const lessonsDatabase = {
         title: "Trading Psychology & Emotional Discipline",
         part1: {
             title: "Day 14 - Part 1: Understanding Trading Psychology and Emotional Control & Discipline Framework",
-            src: "https://drive.google.com/file/d/1gxKqqXWogLl9J2MTPoECupeaTfYYcQjh/view?usp=sharing",
+            src: "https://drive.google.com/file/d/1lcN_4fC5MLAcmDIzHkaZt6O4m3esHOFX/view?usp=sharing",
             qualityLinks: {
-                "1080p": "https://drive.google.com/file/d/1gxKqqXWogLl9J2MTPoECupeaTfYYcQjh/view?usp=sharing",
-                "720p": "https://drive.google.com/file/d/1gxKqqXWogLl9J2MTPoECupeaTfYYcQjh/view?usp=sharing",
-                "480p": "https://drive.google.com/file/d/1gxKqqXWogLl9J2MTPoECupeaTfYYcQjh/view?usp=sharing"
+                "1080p": "https://drive.google.com/file/d/1lcN_4fC5MLAcmDIzHkaZt6O4m3esHOFX/view?usp=sharing",
+                "720p": "https://drive.google.com/file/d/1lcN_4fC5MLAcmDIzHkaZt6O4m3esHOFX/view?usp=sharing",
+                "480p": "https://drive.google.com/file/d/1lcN_4fC5MLAcmDIzHkaZt6O4m3esHOFX/view?usp=sharing"
             }
         }
     },
