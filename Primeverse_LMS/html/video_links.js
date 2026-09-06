@@ -291,11 +291,11 @@ const lessonsDatabase = {
         title: "Fibonacci Optimal Trade Entry (OTE)",
         part1: {
             title: "Day 10 - Part 1: Understanding Fibonacci OTE Levels",
-            src: "https://drive.google.com/file/d/1czIjHXMRMu3a5pR48F1bBXnjUkSnB6LN/view?usp=sharing",
+            src: "https://drive.google.com/file/d/1Ysc4L1NMyZt6P6nAREwzs4MU5HwRQImc/view?usp=sharing",
             qualityLinks: {
-                "1080p": "https://drive.google.com/file/d/1czIjHXMRMu3a5pR48F1bBXnjUkSnB6LN/view?usp=sharing",
-                "720p": "https://drive.google.com/file/d/1czIjHXMRMu3a5pR48F1bBXnjUkSnB6LN/view?usp=sharing",
-                "480p": "https://drive.google.com/file/d/1czIjHXMRMu3a5pR48F1bBXnjUkSnB6LN/view?usp=sharing"
+                "1080p": "https://drive.google.com/file/d/1Ysc4L1NMyZt6P6nAREwzs4MU5HwRQImc/view?usp=sharing",
+                "720p": "https://drive.google.com/file/d/1Ysc4L1NMyZt6P6nAREwzs4MU5HwRQImc/view?usp=sharing",
+                "480p": "https://drive.google.com/file/d/1Ysc4L1NMyZt6P6nAREwzs4MU5HwRQImc/view?usp=sharing"
             }
         }
     },
