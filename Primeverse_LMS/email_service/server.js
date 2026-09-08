@@ -365,14 +365,45 @@ const server = http.createServer(async (req, res) => {
                 }
 
                 const record = payload.record || {};
-                const sender_name = record.sender_name || 'Founder';
-                const sender_title = record.sender_title || 'Founder';
-                const message_text = record.message_text || '';
+                const sender_name = record.sender_name || 'Admin';
+                const sender_email = (record.sender_email || '').toLowerCase().trim();
+                const isFounder = sender_email === 'ganeshkumar934291@gmail.com' || (!sender_email && sender_name.toLowerCase().includes('ganesh'));
+                const sender_title_display = isFounder ? ' (Founder)' : '';
+                const raw_message_text = record.message_text || '';
 
-                if (!message_text) {
+                if (!raw_message_text) {
                     res.writeHead(200, { 'Content-Type': 'application/json' });
                     res.end(JSON.stringify({ status: 'skipped', reason: 'empty message' }));
                     return;
+                }
+
+                // Format message for email (clean raw [VIDEO:...] / [IMAGE:...] tags and Drive links)
+                let clean_text = raw_message_text;
+                let hasVideo = /\[VIDEO:.*?\]/i.test(clean_text) || /drive\.google\.com/i.test(clean_text);
+                let hasImage = /\[IMAGE:.*?\]/i.test(clean_text);
+
+                clean_text = clean_text
+                    .replace(/\[VIDEO:.*?\]/gi, '')
+                    .replace(/\[IMAGE:.*?\]/gi, '')
+                    .replace(/https?:\/\/drive\.google\.com\/[^\s]+/gi, '')
+                    .trim();
+
+                let messagePrefix = '';
+                if (hasVideo && hasImage) {
+                    messagePrefix = 'Video and image announcement has been posted.';
+                } else if (hasVideo) {
+                    messagePrefix = 'Video has been posted.';
+                } else if (hasImage) {
+                    messagePrefix = 'Photo announcement has been posted.';
+                }
+
+                let message_text = '';
+                if (messagePrefix && clean_text) {
+                    message_text = `${messagePrefix}\n\n${clean_text}`;
+                } else if (messagePrefix) {
+                    message_text = messagePrefix;
+                } else {
+                    message_text = clean_text || 'A new announcement has been posted.';
                 }
 
                 // Fetch all profiles to send notifications
@@ -405,7 +436,7 @@ const server = http.createServer(async (req, res) => {
                     const html = renderTemplate('announcement.html', {
                         trader_name: profile.full_name || 'PrimeVerse Trader',
                         sender_name,
-                        sender_title,
+                        sender_title_display,
                         message_text,
                         workspace_url: process.env.LMS_WORKSPACE_URL || 'https://www.primeverseportal.pro/html/communitypage.html'
                     });

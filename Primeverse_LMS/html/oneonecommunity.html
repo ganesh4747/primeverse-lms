@@ -845,6 +845,8 @@
             font-size: 0.88rem;
             line-height: 1.6;
             text-align: left;
+            white-space: pre-wrap;
+            word-break: break-word;
         }
 
         .chat-message-bubble.student .chat-bubble-content {
@@ -989,7 +991,7 @@
             flex: 1;
             display: flex;
             gap: 0.75rem;
-            align-items: center;
+            align-items: flex-end;
         }
 
         .chat-attach-btn {
@@ -1005,6 +1007,7 @@
             justify-content: center;
             transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
             flex-shrink: 0;
+            margin-bottom: 0px;
         }
 
         .chat-attach-btn:hover {
@@ -1031,12 +1034,19 @@
             background: rgba(255, 255, 255, 0.02);
             border: 1px solid var(--glass-border);
             border-radius: 12px;
-            padding: 0.9rem 1.2rem;
+            padding: 0.85rem 1.2rem;
             color: var(--white);
             font-family: var(--font-satoshi);
             font-size: 0.88rem;
+            line-height: 1.4;
             outline: none;
-            transition: all 0.3s;
+            resize: none;
+            min-height: 48px;
+            height: 48px;
+            max-height: 140px;
+            overflow-y: auto;
+            box-sizing: border-box;
+            transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
         }
 
         .chat-message-input-field:focus {
@@ -1045,9 +1055,20 @@
             box-shadow: 0 0 15px rgba(212, 175, 55, 0.05);
         }
 
+        .chat-message-input-field::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .chat-message-input-field::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.3);
+            border-radius: 4px;
+        }
+
         .chat-send-btn {
             width: 48px;
             height: 48px;
+            flex-shrink: 0;
+            margin-bottom: 0px;
             border-radius: 12px;
             background: linear-gradient(135deg, var(--gold) 0%, #bfa030 100%);
             border: none;
@@ -1505,8 +1526,8 @@
                                     <button type="button" class="chat-attach-btn" id="chatAttachBtn" title="Upload chart or image">
                                         <i data-lucide="image-plus"></i>
                                     </button>
-                                    <input type="text" id="chatMessageInput" class="chat-message-input-field"
-                                        placeholder="Write a response / feedback message (or attach an image)...">
+                                    <textarea id="chatMessageInput" class="chat-message-input-field"
+                                        placeholder="Write a response / feedback message (or attach an image)... (Shift+Enter for new line)" rows="1"></textarea>
                                     <button type="submit" class="chat-send-btn" id="chatSendBtn" title="Send message">
                                         <i data-lucide="send"></i>
                                     </button>
@@ -1822,9 +1843,31 @@
                 });
             }
 
-            // Clipboard Paste support (Ctrl+V)
+            // Clipboard Paste support (Ctrl+V) & Shift+Enter Multiline Support
             const chatMessageInputField = document.getElementById('chatMessageInput');
             if (chatMessageInputField) {
+                const autoResizeOneOne = () => {
+                    chatMessageInputField.style.height = 'auto';
+                    const newH = Math.min(chatMessageInputField.scrollHeight, 140);
+                    chatMessageInputField.style.height = Math.max(48, newH) + 'px';
+                };
+
+                chatMessageInputField.addEventListener('input', autoResizeOneOne);
+
+                chatMessageInputField.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        if (e.shiftKey) {
+                            setTimeout(autoResizeOneOne, 0);
+                        } else {
+                            e.preventDefault();
+                            const form = document.getElementById('chatSendMessageForm');
+                            if (form) {
+                                form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+                            }
+                        }
+                    }
+                });
+
                 chatMessageInputField.addEventListener('paste', (e) => {
                     const items = (e.clipboardData || window.clipboardData)?.items;
                     if (items) {
@@ -1926,7 +1969,10 @@
 
                         await sendChatMessage(activeSubmission, formattedMessage);
 
-                        if (input) input.value = '';
+                        if (input) {
+                            input.value = '';
+                            input.style.height = '48px';
+                        }
                         clearChatAttachment();
                     } catch (submitErr) {
                         console.error("Failed to send message:", submitErr);

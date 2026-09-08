@@ -570,7 +570,7 @@ def process_and_send_student_message_alert(student_name: str, student_email: str
     except Exception as e:
         logger.error(f"Background task failed to process student message alert: {str(e)}")
 
-def render_announcement_template(trader_name: str, sender_name: str, sender_title: str, message_text: str) -> str:
+def render_announcement_template(trader_name: str, sender_name: str, sender_title_display: str, message_text: str) -> str:
     """
     Loads and renders the announcement.html template using Jinja2
     """
@@ -580,7 +580,7 @@ def render_announcement_template(trader_name: str, sender_name: str, sender_titl
         return template.render(
             trader_name=trader_name,
             sender_name=sender_name,
-            sender_title=sender_title,
+            sender_title_display=sender_title_display,
             message_text=message_text,
             workspace_url=workspace_url
         )
@@ -591,14 +591,14 @@ def render_announcement_template(trader_name: str, sender_name: str, sender_titl
             <body style='background-color:#0d0d0e; color:#ffffff; font-family:sans-serif; padding:40px;'>
                 <h1 style='color:#D4AF37;'>📢 New Announcement</h1>
                 <p>Hi {trader_name},</p>
-                <p><strong>Announced By:</strong> {sender_name} ({sender_title})</p>
+                <p><strong>Announced By:</strong> {sender_name}{sender_title_display}</p>
                 <p><strong>Message:</strong> {message_text}</p>
                 <a href='{workspace_url}' style='background:#D4AF37; color:#000; padding:10px 20px; text-decoration:none; font-weight:bold; border-radius:5px;'>Open Community Feed</a>
             </body>
         </html>
         """
 
-def process_and_send_broadcast_emails(sender_name: str, sender_title: str, message_text: str):
+def process_and_send_broadcast_emails(sender_name: str, sender_title_display: str, message_text: str):
     """
     Background worker task to compile and send announcement emails to all active/enrolled traders.
     """
@@ -622,7 +622,7 @@ def process_and_send_broadcast_emails(sender_name: str, sender_title: str, messa
         for p in profiles:
             email = p.get("email")
             trader_name = p.get("full_name") or "PrimeVerse Trader"
-            html_body = render_announcement_template(trader_name, sender_name, sender_title, message_text)
+            html_body = render_announcement_template(trader_name, sender_name, sender_title_display, message_text)
             try:
                 send_email(email, subject, html_body)
             except Exception as send_err:
@@ -794,18 +794,44 @@ async def send_broadcast_webhook(payload: WebhookPayload):
         )
 
     record = payload.record
-    sender_name = record.get("sender_name") or "Founder"
-    sender_title = record.get("sender_title") or "Founder"
-    message_text = record.get("message_text") or ""
+    sender_name = record.get("sender_name") or "Admin"
+    sender_email = (record.get("sender_email") or "").strip().lower()
+    is_founder = sender_email == "ganeshkumar934291@gmail.com" or ("ganesh" in sender_name.lower() if not sender_email else False)
+    sender_title_display = " (Founder)" if is_founder else ""
+    raw_message_text = record.get("message_text") or ""
 
-    if not message_text:
+    if not raw_message_text:
         logger.info("Empty message body, skipping broadcast.")
         return {"status": "skipped", "reason": "empty message_text"}
+
+    # Format message for email (clean raw [VIDEO:...] / [IMAGE:...] tags and Drive links)
+    clean_text = raw_message_text
+    has_video = bool(re.search(r'\[VIDEO:.*?\]', clean_text, re.IGNORECASE)) or ("drive.google.com" in clean_text.lower())
+    has_image = bool(re.search(r'\[IMAGE:.*?\]', clean_text, re.IGNORECASE))
+
+    clean_text = re.sub(r'\[VIDEO:.*?\]', '', clean_text, flags=re.IGNORECASE)
+    clean_text = re.sub(r'\[IMAGE:.*?\]', '', clean_text, flags=re.IGNORECASE)
+    clean_text = re.sub(r'https?:\/\/drive\.google\.com\/[^\s]+', '', clean_text, flags=re.IGNORECASE).strip()
+
+    prefix = ""
+    if has_video and has_image:
+        prefix = "Video and image announcement has been posted."
+    elif has_video:
+        prefix = "Video has been posted."
+    elif has_image:
+        prefix = "Photo announcement has been posted."
+
+    if prefix and clean_text:
+        message_text = f"{prefix}\n\n{clean_text}"
+    elif prefix:
+        message_text = prefix
+    else:
+        message_text = clean_text or "A new announcement has been posted."
 
     logger.info(f"Sending community announcement broadcast from {sender_name}")
     process_and_send_broadcast_emails(
         sender_name,
-        sender_title,
+        sender_title_display,
         message_text
     )
     

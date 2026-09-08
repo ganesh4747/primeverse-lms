@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;900&display=swap" rel="stylesheet">
     <link href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/style.css">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -406,6 +407,8 @@
 
         .message-body-box p {
             margin: 0;
+            white-space: pre-wrap;
+            word-break: break-word;
         }
 
         /* Floating action overlay / lock */
@@ -443,9 +446,9 @@
             background: rgba(255, 255, 255, 0.01);
             border: 1px solid var(--glass-border);
             border-radius: 14px;
-            padding: 6px 6px 6px 1.5rem;
+            padding: 8px 10px 8px 1.5rem;
             display: flex;
-            align-items: center;
+            align-items: flex-end;
             gap: 1rem;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
             transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -465,10 +468,27 @@
             font-family: 'Satoshi', sans-serif;
             font-weight: 600;
             font-size: 0.88rem;
+            line-height: 1.5;
+            resize: none;
+            min-height: 24px;
+            height: 24px;
+            max-height: 140px;
+            overflow-y: auto;
+            padding: 9px 0;
+            box-sizing: border-box;
         }
 
         .chat-text-input::placeholder {
             color: rgba(255, 255, 255, 0.2);
+        }
+
+        .chat-text-input::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .chat-text-input::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.3);
+            border-radius: 4px;
         }
 
         .chat-send-btn {
@@ -483,6 +503,8 @@
             justify-content: center;
             cursor: pointer;
             transition: all 0.2s ease;
+            flex-shrink: 0;
+            margin-bottom: 0px;
             box-shadow: 0 4px 10px rgba(212, 175, 55, 0.2);
         }
 
@@ -495,6 +517,636 @@
         .chat-send-btn i {
             width: 18px;
             height: 18px;
+        }
+
+        /* Upload attachment button & preview */
+        .chat-attach-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            color: var(--gray);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            flex-shrink: 0;
+            margin-bottom: 0px;
+        }
+
+        .chat-attach-btn:hover {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: rgba(212, 175, 55, 0.4);
+            color: var(--gold);
+            transform: scale(1.05);
+        }
+
+        .chat-attach-btn.has-file {
+            background: rgba(212, 175, 55, 0.18);
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.25);
+        }
+
+        .chat-attach-btn i {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Drive Video Link button */
+        .chat-link-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            color: var(--gray);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            flex-shrink: 0;
+            margin-bottom: 0px;
+        }
+
+        .chat-link-btn:hover {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: rgba(212, 175, 55, 0.4);
+            color: var(--gold);
+            transform: scale(1.05);
+        }
+
+        .chat-link-btn.has-link {
+            background: rgba(212, 175, 55, 0.18);
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.25);
+        }
+
+        .chat-link-btn i {
+            width: 19px;
+            height: 19px;
+        }
+
+        .video-thumb {
+            background: rgba(212, 175, 55, 0.15) !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+        }
+
+        .video-thumb i {
+            width: 20px;
+            height: 20px;
+        }
+
+        .drive-link-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 0.9rem 1.2rem;
+            color: var(--white);
+            font-family: 'Satoshi', sans-serif;
+            font-size: 0.88rem;
+            outline: none;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .drive-link-input:focus {
+            border-color: var(--gold);
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.15);
+        }
+
+        /* Announcement Video Card (Glassmorphic Preview with View Video Button) */
+        .announcement-video-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(13, 24, 41, 0.9) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 14px;
+            padding: 0.95rem 1.25rem;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 0 15px rgba(212, 175, 55, 0.05);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            max-width: 520px;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .announcement-video-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-2px);
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.65), 0 0 25px rgba(212, 175, 55, 0.25);
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.16) 0%, rgba(16, 30, 52, 0.95) 100%);
+        }
+
+        .announcement-video-card:only-child,
+        .message-body-box > .announcement-video-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .video-card-left {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .video-card-icon-wrap {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: rgba(212, 175, 55, 0.15);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            flex-shrink: 0;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .announcement-video-card:hover .video-card-icon-wrap {
+            transform: scale(1.08);
+            background: rgba(212, 175, 55, 0.25);
+            color: #fff;
+        }
+
+        .video-card-icon-wrap i {
+            width: 22px;
+            height: 22px;
+        }
+
+        .video-card-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .video-card-tag {
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: var(--gold);
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .video-card-tag .live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--gold);
+            box-shadow: 0 0 8px var(--gold);
+            display: inline-block;
+            animation: pulseDot 1.5s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.7); }
+        }
+
+        .video-card-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--white);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-view-video {
+            background: rgba(212, 175, 55, 0.12);
+            color: var(--gold);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            outline: none;
+            border-radius: 8px;
+            padding: 8px 18px;
+            font-family: 'Satoshi', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4), inset 0 0 10px rgba(212, 175, 55, 0.08);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-view-video:hover {
+            transform: scale(1.06);
+            background: rgba(212, 175, 55, 0.22);
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: 0 6px 22px rgba(212, 175, 55, 0.35);
+        }
+
+        .btn-view-video i {
+            width: 14px;
+            height: 14px;
+            color: var(--gold);
+            fill: var(--gold);
+        }
+
+        /* --- Fullscreen Video Lightbox Overlay --- */
+        .video-fullscreen-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(3, 7, 18, 0.96);
+            backdrop-filter: blur(20px);
+            z-index: 10006;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            padding: 1.5rem;
+        }
+
+        .video-fullscreen-overlay.active {
+            opacity: 1;
+            display: flex;
+        }
+
+        .video-fullscreen-card {
+            position: relative;
+            width: 100%;
+            max-width: 1020px;
+            background: rgba(13, 24, 41, 0.98);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.95), 0 0 40px rgba(212, 175, 55, 0.2);
+            display: flex;
+            flex-direction: column;
+            transform: scale(0.95);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .video-fullscreen-overlay.active .video-fullscreen-card {
+            transform: scale(1);
+        }
+
+        .video-fullscreen-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.4rem;
+            background: rgba(0, 0, 0, 0.45);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .video-fullscreen-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--white);
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .video-fullscreen-close-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--white);
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s;
+        }
+
+        .video-fullscreen-close-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+            border-color: #ef4444;
+            color: #ef4444;
+            transform: rotate(90deg);
+        }
+
+        .video-fullscreen-close-btn i {
+            width: 18px;
+            height: 18px;
+        }
+
+        .video-fullscreen-player-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+            height: 0;
+            background: #000;
+            overflow: hidden;
+        }
+
+        .video-fullscreen-iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* Top-Right Logo Overlay covering Google Drive popout icon */
+        .video-player-logo-cover {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            width: 44px;
+            height: 44px;
+            background: #000000;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            pointer-events: auto;
+            user-select: none;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.8), 0 0 10px rgba(212, 175, 55, 0.15);
+        }
+
+        .video-player-cover-img {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+            display: block;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+        }
+
+        /* --- Anti-Screenshot / Anti-Recording / Cursor Outside Security CSS --- */
+        .anti-screenshot-overlay {
+            position: absolute;
+            inset: 0;
+            background: #000000 !important;
+            z-index: 2147483647 !important;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            box-sizing: border-box;
+            pointer-events: auto;
+        }
+
+        .anti-screenshot-overlay.active {
+            display: flex !important;
+        }
+
+        .chat-attachment-preview {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(212, 175, 55, 0.06);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            border-radius: 12px;
+            padding: 0.6rem 0.9rem;
+            animation: slideUpFade 0.3s ease;
+        }
+
+        .chat-attachment-card {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .chat-attachment-thumb-wrap {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            background: #000;
+            flex-shrink: 0;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .chat-attachment-thumb-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .chat-attachment-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-attachment-name {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--white);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-attachment-size {
+            font-size: 0.72rem;
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        .chat-attachment-remove-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--gray);
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .chat-attachment-remove-btn:hover {
+            background: rgba(255, 77, 77, 0.2);
+            border-color: rgba(255, 77, 77, 0.4);
+            color: #ff6b6b;
+            transform: scale(1.08);
+        }
+
+        .chat-attachment-remove-btn i {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Message Image Card */
+        .chat-message-image-card {
+            max-width: 440px;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            background: rgba(0, 0, 0, 0.3);
+            position: relative;
+            cursor: pointer;
+            margin-bottom: 0.65rem;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .chat-message-image-card:only-child,
+        .message-body-box > .chat-message-image-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .chat-message-image-card:hover {
+            transform: scale(1.015);
+            border-color: var(--gold);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 15px rgba(212, 175, 55, 0.15);
+        }
+
+        .chat-message-image-card img {
+            width: 100%;
+            max-height: 320px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .chat-message-image-overlay {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 6px;
+            padding: 3px 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--white);
+            font-size: 0.68rem;
+            font-weight: 600;
+            pointer-events: none;
+            opacity: 0.85;
+            transition: opacity 0.2s;
+        }
+
+        .chat-message-image-card:hover .chat-message-image-overlay {
+            opacity: 1;
+            background: rgba(0, 0, 0, 0.85);
+            color: var(--gold);
+        }
+
+        .chat-message-image-overlay i {
+            width: 12px;
+            height: 12px;
+        }
+
+        /* --- Fullscreen Image Zoom Overlay --- */
+        .zoom-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(5, 7, 12, 0.95);
+            backdrop-filter: blur(15px);
+            z-index: 10005;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-out;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .zoom-overlay.active {
+            opacity: 1;
+            display: flex;
+        }
+
+        .zoom-card {
+            position: relative;
+            max-width: 90%;
+            max-height: 85%;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7);
+        }
+
+        .zoom-card img {
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 80vh;
+            display: block;
+            object-fit: contain;
+        }
+
+        .zoom-close-btn {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--white);
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .zoom-close-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+            border-color: #ef4444;
+            color: #ef4444;
+            transform: rotate(90deg);
+        }
+
+        .spinner-mini {
+            border: 2px solid rgba(0, 0, 0, 0.2);
+            border-radius: 50%;
+            border-top: 2px solid #000;
+            width: 18px;
+            height: 18px;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
 
         /* Top Mobile Bar */
@@ -558,6 +1210,195 @@
             .chat-header {
                 padding: 0 1rem;
             }
+        }
+
+        /* Message Action Buttons (Admin Only) */
+        .msg-edit-btn,
+        .msg-delete-btn {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: rgba(255, 255, 255, 0.28);
+            cursor: pointer;
+            padding: 3px 6px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 4px;
+            transition: all 0.2s ease;
+            opacity: 0;
+        }
+
+        .message-bubble:hover .msg-delete-btn,
+        .message-bubble:hover .msg-edit-btn {
+            opacity: 1;
+        }
+
+        .msg-edit-btn:hover {
+            color: var(--gold);
+            background: rgba(212, 175, 55, 0.15);
+            transform: scale(1.1);
+        }
+
+        .msg-delete-btn:hover {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.15);
+            transform: scale(1.1);
+        }
+
+        .msg-edit-btn i,
+        .msg-delete-btn i {
+            width: 14px;
+            height: 14px;
+        }
+
+        @media (hover: none) {
+            .msg-delete-btn,
+            .msg-edit-btn {
+                opacity: 0.7;
+            }
+        }
+
+        /* Custom Confirm Modal */
+        .custom-confirm-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(6, 13, 23, 0.85);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .custom-confirm-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .custom-confirm-card {
+            background: rgba(13, 24, 41, 0.96);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            width: 90%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+            transform: scale(0.95);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .custom-confirm-overlay.active .custom-confirm-card {
+            transform: scale(1);
+        }
+
+        .custom-confirm-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem auto;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+        }
+
+        .custom-confirm-icon i {
+            width: 28px;
+            height: 28px;
+        }
+
+        .custom-confirm-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--white);
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .custom-confirm-desc {
+            font-size: 0.88rem;
+            color: var(--gray);
+            line-height: 1.5;
+            margin-bottom: 2rem;
+        }
+
+        .custom-confirm-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .btn-confirm-cancel {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--white);
+            border: 1px solid var(--glass-border);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1;
+            text-transform: uppercase;
+        }
+
+        .btn-confirm-cancel:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-confirm-delete {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1;
+            text-transform: uppercase;
+        }
+
+        .btn-confirm-delete:hover {
+            background: #ef4444;
+            color: white;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-confirm-gold {
+            background: linear-gradient(135deg, #FFDF00 0%, #D4AF37 50%, #AA771C 100%);
+            color: #050E1C;
+            border: 1px solid #D4AF37;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            flex: 1;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.35);
+        }
+
+        .btn-confirm-gold:hover {
+            transform: scale(1.02);
+            background: linear-gradient(135deg, #FFE55C 0%, #E5BE39 50%, #BD8620 100%);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.55);
+            color: #000;
         }
     </style>
 </head>
@@ -634,9 +1475,48 @@
 
                 <!-- Chat Input / Admin Broadcasting Console -->
                 <div class="chat-input-bar-area" id="chatInputArea">
+                    <!-- Photo Attachment Preview Card -->
+                    <div class="chat-attachment-preview" id="chatAttachmentPreview" style="display: none; margin-bottom: 0.75rem;">
+                        <div class="chat-attachment-card">
+                            <div class="chat-attachment-thumb-wrap" id="chatAttachmentThumbWrap">
+                                <img id="chatAttachmentThumb" src="" alt="preview">
+                            </div>
+                            <div class="chat-attachment-meta">
+                                <span id="chatAttachmentName" class="chat-attachment-name">photo.png</span>
+                                <span id="chatAttachmentSize" class="chat-attachment-size">0 KB</span>
+                            </div>
+                            <button type="button" class="chat-attachment-remove-btn" id="chatAttachmentRemoveBtn" title="Remove photo">
+                                <i data-lucide="x"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Video Link Attachment Preview Card -->
+                    <div class="chat-attachment-preview" id="chatVideoPreview" style="display: none; margin-bottom: 0.75rem;">
+                        <div class="chat-attachment-card">
+                            <div class="chat-attachment-thumb-wrap video-thumb">
+                                <i data-lucide="film"></i>
+                            </div>
+                            <div class="chat-attachment-meta">
+                                <span id="chatVideoName" class="chat-attachment-name">Primeverse Video Attached</span>
+                                <span id="chatVideoUrlLabel" class="chat-attachment-size">Embedded player ready</span>
+                            </div>
+                            <button type="button" class="chat-attachment-remove-btn" id="chatVideoRemoveBtn" title="Remove video link">
+                                <i data-lucide="x"></i>
+                            </button>
+                        </div>
+                    </div>
+
                     <div class="chat-input-active-container" id="chatActiveContainer">
-                        <input type="text" class="chat-text-input" id="messageInput" placeholder="Type an official announcement to broadcast to all traders..." autocomplete="off">
-                        <button class="chat-send-btn" id="sendBtn">
+                        <input type="file" id="announcementImageInput" accept="image/png, image/jpeg, image/webp, image/gif, image/jpg" style="display: none;">
+                        <button type="button" class="chat-attach-btn" id="chatAttachBtn" title="Upload chart or photo">
+                            <i data-lucide="image-plus"></i>
+                        </button>
+                        <textarea class="chat-text-input" id="messageInput" placeholder="Type an official announcement to broadcast to all traders... (Shift + Enter for new line)" rows="1" autocomplete="off"></textarea>
+                        <button type="button" class="chat-link-btn" id="chatVideoLinkBtn" title="Attach Primeverse Video Link">
+                            <i data-lucide="video"></i>
+                        </button>
+                        <button class="chat-send-btn" id="sendBtn" title="Broadcast announcement">
                             <i data-lucide="send"></i>
                         </button>
                     </div>
@@ -644,6 +1524,106 @@
             </section>
         </div>
     </main>
+
+    <!-- Custom Confirm Modal for Delete Announcement -->
+    <div id="customConfirmOverlay" class="custom-confirm-overlay">
+        <div class="custom-confirm-card">
+            <div class="custom-confirm-icon">
+                <i data-lucide="trash-2"></i>
+            </div>
+            <h3 class="custom-confirm-title">Delete Announcement</h3>
+            <p class="custom-confirm-desc">Are you sure you want to delete this announcement? This action will permanently remove it from the community broadcast and database.</p>
+            <div class="custom-confirm-actions">
+                <button id="cancelDeleteBtn" class="btn-confirm-cancel">Cancel</button>
+                <button id="confirmDeleteBtn" class="btn-confirm-delete">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Modal for Edit Announcement -->
+    <div id="customEditOverlay" class="custom-confirm-overlay">
+        <div class="custom-confirm-card" style="max-width: 580px; width: 92%;">
+            <div class="custom-confirm-icon" style="background: rgba(212, 175, 55, 0.1); color: var(--gold); border-color: rgba(212, 175, 55, 0.3); box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);">
+                <i data-lucide="pencil"></i>
+            </div>
+            <h3 class="custom-confirm-title">Edit Announcement</h3>
+            <p class="custom-confirm-desc" style="margin-bottom: 1.25rem;">Update the announcement message or attached video below.</p>
+            
+            <div style="text-align: left; margin-bottom: 1.2rem; width: 100%;">
+                <label style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gold); margin-bottom: 6px; display: block;">Message Text</label>
+                <textarea id="editMessageTextInput" class="drive-link-input" style="min-height: 110px; max-height: 220px; resize: vertical; margin-bottom: 1rem; line-height: 1.5;" placeholder="Type announcement message..."></textarea>
+                
+                <label style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gold); margin-bottom: 6px; display: block;">Primeverse Video Link (Optional)</label>
+                <input type="text" id="editVideoUrlInput" class="drive-link-input" placeholder="Paste Google Drive video link (or leave blank to remove)" style="margin-bottom: 0.5rem;" autocomplete="off" />
+            </div>
+
+            <div class="custom-confirm-actions">
+                <button type="button" id="cancelEditBtn" class="btn-confirm-cancel">Cancel</button>
+                <button type="button" id="saveEditBtn" class="btn-confirm-gold" style="background: var(--gold); color: #000; font-weight: 800; padding: 0.85rem 1.8rem; border-radius: 10px; border: none; cursor: pointer; transition: all 0.2s ease;">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Modal for Video Link -->
+    <div id="driveVideoModalOverlay" class="custom-confirm-overlay">
+        <div class="custom-confirm-card" style="max-width: 460px;">
+            <div class="custom-confirm-icon" style="background: rgba(212, 175, 55, 0.1); color: var(--gold); border-color: rgba(212, 175, 55, 0.3); box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);">
+                <i data-lucide="video"></i>
+            </div>
+            <h3 class="custom-confirm-title">Attach Primeverse Video</h3>
+            <p class="custom-confirm-desc" style="margin-bottom: 1.25rem;">Paste the video share link below. The video will stream and play directly in the community announcement.</p>
+            <input type="text" id="driveVideoUrlInput" class="drive-link-input" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" autocomplete="off" />
+            <div class="custom-confirm-actions">
+                <button type="button" id="cancelDriveVideoBtn" class="btn-confirm-cancel">Cancel</button>
+                <button type="button" id="confirmDriveVideoBtn" class="btn-confirm-gold">Attach Video</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fullscreen Announcement Photo Lightbox Overlay -->
+    <div class="zoom-overlay" id="zoomOverlay">
+        <div class="zoom-card">
+            <img src="" id="zoomOverlayImage" alt="Zoomed Announcement Photo" />
+            <button class="zoom-close-btn" id="zoomCloseBtn">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Fullscreen Video Lightbox Player Modal -->
+    <div class="video-fullscreen-overlay" id="videoFullscreenOverlay">
+        <div class="video-fullscreen-card">
+            <div class="video-fullscreen-header">
+                <div class="video-fullscreen-title-wrap">
+                    <i data-lucide="film" style="color: var(--gold); width: 18px; height: 18px;"></i>
+                    <span class="video-fullscreen-title">PrimeVerse Video Broadcast</span>
+                </div>
+                <button class="video-fullscreen-close-btn" id="videoFullscreenCloseBtn" title="Close video (ESC)">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="video-fullscreen-player-container">
+                <iframe id="videoFullscreenIframe" src="" class="video-fullscreen-iframe" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+                <!-- Top-Right Logo Overlay covering Google Drive popout icon -->
+                <div class="video-player-logo-cover" title="PrimeVerse">
+                    <img src="../assets/login.png" alt="PrimeVerse Logo" class="video-player-cover-img">
+                </div>
+
+                <!-- Anti-Screenshot / Cursor Outside Security Blackout Overlay -->
+                <div id="communityVideoSecurityOverlay" class="anti-screenshot-overlay">
+                    <i class="fa-solid fa-shield-halved"
+                        style="font-size: 3.5rem; color: #ff3333; margin-bottom: 1.5rem; filter: drop-shadow(0 0 15px rgba(255, 51, 51, 0.4));"></i>
+                    <h2
+                        style="font-family: 'Satoshi', sans-serif; font-weight: 900; font-size: 1.6rem; color: #ffffff; text-transform: uppercase; letter-spacing: 1.5px; margin: 0 0 0.8rem 0;">
+                        CURSOR OUTSIDE WEBPAGE</h2>
+                    <p
+                        style="font-size: 0.95rem; color: var(--gray, #94a3b8); max-width: 420px; line-height: 1.5; margin: 0;">
+                        The video has been blacked out. Please keep your cursor inside the webpage bounds to resume streaming.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script>
         if (localStorage.getItem('isLoggedIn') !== 'true') {
@@ -653,7 +1633,230 @@
         }
         // Removed selectedCourse requirement - users can access community without formal course enrollment
 
+        // Fullscreen Photo Lightbox actions
+        window.openZoomModal = function (url) {
+            const zoomOverlay = document.getElementById('zoomOverlay');
+            const zoomOverlayImage = document.getElementById('zoomOverlayImage');
+            if (zoomOverlay && zoomOverlayImage) {
+                zoomOverlayImage.src = url;
+                zoomOverlay.style.display = 'flex';
+                setTimeout(() => {
+                    zoomOverlay.classList.add('active');
+                }, 10);
+            }
+        };
+
+        const closeZoomModal = () => {
+            const zoomOverlay = document.getElementById('zoomOverlay');
+            if (zoomOverlay) {
+                zoomOverlay.classList.remove('active');
+                setTimeout(() => {
+                    zoomOverlay.style.display = 'none';
+                }, 300);
+            }
+        };
+
+        // Video Security State
+        let isVideoModalActive = false;
+        let isVideoSecurityActive = false;
+        let videoBlackoutReason = "";
+
+        const activateCommunityVideoSecurity = (reason) => {
+            if (!isVideoModalActive) return;
+            isVideoSecurityActive = true;
+            videoBlackoutReason = reason;
+
+            const secOverlay = document.getElementById('communityVideoSecurityOverlay');
+            if (secOverlay) {
+                const h2El = secOverlay.querySelector('h2');
+                const pEl = secOverlay.querySelector('p');
+
+                if (reason === "cursor_outside") {
+                    if (h2El) h2El.innerText = "CURSOR OUTSIDE WEBPAGE";
+                    if (pEl) pEl.innerText = "The video has been blacked out. Please keep your cursor inside the webpage bounds to resume streaming.";
+                } else if (reason === "focus_lost") {
+                    if (h2El) h2El.innerText = "WINDOW / TAB SWITCHED";
+                    if (pEl) pEl.innerText = "Changing tabs or applications is strictly prohibited during video playback. Return to this tab to resume.";
+                } else if (reason === "screenshot") {
+                    if (h2El) h2El.innerText = "SCREEN CAPTURE INTERCEPTED";
+                    if (pEl) pEl.innerText = "Taking screenshots or recordings is strictly prohibited to protect intellectual property.";
+                } else {
+                    if (h2El) h2El.innerText = "SCREEN SECURITY ACTIVE";
+                    if (pEl) pEl.innerText = "Screenshots and screen recordings are strictly prohibited to protect intellectual property.";
+                }
+                secOverlay.classList.add('active');
+            }
+        };
+
+        const deactivateCommunityVideoSecurity = (reason) => {
+            if (!isVideoModalActive) return;
+
+            if (reason === "cursor_inside" && videoBlackoutReason === "cursor_outside") {
+                isVideoSecurityActive = false;
+                const secOverlay = document.getElementById('communityVideoSecurityOverlay');
+                if (secOverlay) {
+                    secOverlay.classList.remove('active');
+                }
+            } else if (reason === "focus_gain" && videoBlackoutReason === "focus_lost") {
+                isVideoSecurityActive = false;
+                const secOverlay = document.getElementById('communityVideoSecurityOverlay');
+                if (secOverlay) {
+                    secOverlay.classList.remove('active');
+                }
+            }
+        };
+
+        // Fullscreen Video Lightbox Player actions
+        window.openVideoFullscreenModal = function (url) {
+            const videoOverlay = document.getElementById('videoFullscreenOverlay');
+            const videoIframe = document.getElementById('videoFullscreenIframe');
+            const secOverlay = document.getElementById('communityVideoSecurityOverlay');
+            if (videoOverlay && videoIframe) {
+                isVideoModalActive = true;
+                isVideoSecurityActive = false;
+                if (secOverlay) secOverlay.classList.remove('active');
+
+                let playUrl = url;
+                if (!playUrl.includes('preview') && playUrl.includes('/file/d/')) {
+                    const match = playUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+                    if (match && match[1]) {
+                        playUrl = `https://drive.google.com/file/d/${match[1]}/preview`;
+                    }
+                }
+                videoIframe.src = playUrl;
+                videoOverlay.style.display = 'flex';
+                setTimeout(() => {
+                    videoOverlay.classList.add('active');
+                }, 10);
+            }
+        };
+
+        const closeVideoFullscreenModal = () => {
+            isVideoModalActive = false;
+            isVideoSecurityActive = false;
+            const videoOverlay = document.getElementById('videoFullscreenOverlay');
+            const videoIframe = document.getElementById('videoFullscreenIframe');
+            const secOverlay = document.getElementById('communityVideoSecurityOverlay');
+            if (secOverlay) secOverlay.classList.remove('active');
+            if (videoOverlay) {
+                videoOverlay.classList.remove('active');
+                setTimeout(() => {
+                    videoOverlay.style.display = 'none';
+                    if (videoIframe) videoIframe.src = ''; // Instantly stops playback & audio
+                }, 300);
+            }
+        };
+
         document.addEventListener('DOMContentLoaded', () => {
+            const zoomCloseBtn = document.getElementById('zoomCloseBtn');
+            const zoomOverlay = document.getElementById('zoomOverlay');
+            if (zoomCloseBtn) zoomCloseBtn.addEventListener('click', closeZoomModal);
+            if (zoomOverlay) {
+                zoomOverlay.addEventListener('click', (e) => {
+                    if (e.target === zoomOverlay || e.target === zoomCloseBtn) {
+                        closeZoomModal();
+                    }
+                });
+            }
+
+            const videoFullscreenCloseBtn = document.getElementById('videoFullscreenCloseBtn');
+            const videoFullscreenOverlay = document.getElementById('videoFullscreenOverlay');
+            if (videoFullscreenCloseBtn) videoFullscreenCloseBtn.addEventListener('click', closeVideoFullscreenModal);
+            if (videoFullscreenOverlay) {
+                videoFullscreenOverlay.addEventListener('click', (e) => {
+                    if (e.target === videoFullscreenOverlay || e.target === videoFullscreenCloseBtn) {
+                        closeVideoFullscreenModal();
+                    }
+                });
+            }
+
+            const videoFullscreenCard = document.querySelector('.video-fullscreen-card');
+            if (videoFullscreenCard) {
+                videoFullscreenCard.addEventListener('mouseenter', () => {
+                    if (isVideoModalActive) {
+                        deactivateCommunityVideoSecurity("cursor_inside");
+                    }
+                });
+                videoFullscreenCard.addEventListener('mouseleave', () => {
+                    if (isVideoModalActive) {
+                        activateCommunityVideoSecurity("cursor_outside");
+                    }
+                });
+            }
+
+            // Track cursor movement across window to verify if inside video container
+            window.addEventListener('mousemove', (e) => {
+                if (!isVideoModalActive) return;
+                const card = document.querySelector('.video-fullscreen-card');
+                if (!card) return;
+
+                const rect = card.getBoundingClientRect();
+                const isInside = (
+                    e.clientX >= rect.left &&
+                    e.clientX <= rect.right &&
+                    e.clientY >= rect.top &&
+                    e.clientY <= rect.bottom
+                );
+
+                if (!isInside) {
+                    activateCommunityVideoSecurity("cursor_outside");
+                } else {
+                    deactivateCommunityVideoSecurity("cursor_inside");
+                }
+            });
+
+            // Track cursor leaving the browser viewport entirely
+            document.addEventListener('mouseleave', (e) => {
+                if (!isVideoModalActive) return;
+                activateCommunityVideoSecurity("cursor_outside");
+            });
+
+            document.addEventListener('mouseenter', () => {
+                if (!isVideoModalActive) return;
+                // Deactivate if mouse enters within the card
+            });
+
+            // Detect window focus shifts (Tab switching, OBS focus, inspector)
+            window.addEventListener('blur', () => {
+                if (!isVideoModalActive) return;
+                setTimeout(() => {
+                    if (!document.hasFocus()) {
+                        activateCommunityVideoSecurity("focus_lost");
+                    }
+                }, 100);
+            });
+
+            window.addEventListener('focus', () => {
+                if (!isVideoModalActive) return;
+                deactivateCommunityVideoSecurity("focus_gain");
+            });
+
+            // Visibility change detection
+            document.addEventListener("visibilitychange", () => {
+                if (!isVideoModalActive) return;
+                if (document.hidden) {
+                    activateCommunityVideoSecurity("focus_lost");
+                }
+            });
+
+            // Prohibit browser-level screen recording/sharing prompts (getDisplayMedia API)
+            if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) {
+                navigator.mediaDevices.getDisplayMedia = function() {
+                    if (isVideoModalActive) {
+                        activateCommunityVideoSecurity("screenshot");
+                    }
+                    return Promise.reject(new DOMException("Screen sharing and recording is strictly prohibited on PrimeVerse.", "SecurityError"));
+                };
+            }
+
+            // Global ESC key listener to close modals
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeZoomModal();
+                    closeVideoFullscreenModal();
+                }
+            });
+
             // If user is admin, only show Community tab, Settings, Add Member, and Logout in the sidebar
             const navAddMember = document.getElementById('nav-addmember');
             const navConceptSupport = document.getElementById('nav-concept-support');
@@ -783,6 +1986,259 @@
             const chatInputArea = document.getElementById('chatInputArea');
             const chatFeed = document.getElementById('chatFeed');
 
+            // Modal elements for delete confirmation
+            const confirmOverlay = document.getElementById('customConfirmOverlay');
+            const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+            const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+            let messageToDeleteId = null;
+            let bubbleToDeleteElem = null;
+
+            const openDeleteModal = (msgId, bubbleElem) => {
+                messageToDeleteId = msgId;
+                bubbleToDeleteElem = bubbleElem;
+                if (confirmOverlay) {
+                    confirmOverlay.classList.add('active');
+                }
+            };
+
+            const closeDeleteModal = () => {
+                if (confirmOverlay) {
+                    confirmOverlay.classList.remove('active');
+                }
+                messageToDeleteId = null;
+                bubbleToDeleteElem = null;
+            };
+
+            if (cancelDeleteBtn) {
+                cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+            }
+
+            if (confirmOverlay) {
+                confirmOverlay.addEventListener('click', (e) => {
+                    if (e.target === confirmOverlay) {
+                        closeDeleteModal();
+                    }
+                });
+            }
+
+            if (confirmDeleteBtn) {
+                confirmDeleteBtn.addEventListener('click', async () => {
+                    const idToDelete = messageToDeleteId;
+                    const elemToDelete = bubbleToDeleteElem;
+
+                    confirmDeleteBtn.disabled = true;
+                    confirmDeleteBtn.textContent = 'Deleting...';
+
+                    try {
+                        if (supabase && idToDelete) {
+                            const { error } = await supabase
+                                .from('community_messages')
+                                .delete()
+                                .eq('id', idToDelete);
+
+                            if (error) {
+                                console.error("Error deleting announcement from database:", error);
+                                alert("Failed to delete message: " + error.message);
+                                confirmDeleteBtn.disabled = false;
+                                confirmDeleteBtn.textContent = 'Delete';
+                                return;
+                            }
+                        }
+
+                        if (elemToDelete) {
+                            elemToDelete.style.transition = 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
+                            elemToDelete.style.opacity = '0';
+                            elemToDelete.style.transform = 'translateY(-10px) scale(0.95)';
+                            setTimeout(() => {
+                                elemToDelete.remove();
+                            }, 300);
+                        }
+                    } catch (err) {
+                        console.error("Exception deleting message:", err);
+                        alert("Error deleting message. Please try again.");
+                    } finally {
+                        confirmDeleteBtn.disabled = false;
+                        confirmDeleteBtn.textContent = 'Delete';
+                        closeDeleteModal();
+                    }
+                });
+            }
+
+            // Modal elements for edit announcement
+            const editOverlay = document.getElementById('customEditOverlay');
+            const editMessageTextInput = document.getElementById('editMessageTextInput');
+            const editVideoUrlInput = document.getElementById('editVideoUrlInput');
+            const cancelEditBtn = document.getElementById('cancelEditBtn');
+            const saveEditBtn = document.getElementById('saveEditBtn');
+            let editingMsgId = null;
+            let editingMsgBubble = null;
+            let editingImageUrl = null;
+
+            const openEditModal = (msgId, bubbleElem, currentText, currentVideoUrl, currentImageUrl) => {
+                editingMsgId = msgId;
+                editingMsgBubble = bubbleElem;
+                editingImageUrl = currentImageUrl;
+                if (editMessageTextInput) editMessageTextInput.value = currentText || '';
+                if (editVideoUrlInput) editVideoUrlInput.value = currentVideoUrl || '';
+                if (editOverlay) {
+                    editOverlay.classList.add('active');
+                    setTimeout(() => {
+                        if (editMessageTextInput) editMessageTextInput.focus();
+                    }, 100);
+                }
+            };
+
+            const closeEditModal = () => {
+                if (editOverlay) {
+                    editOverlay.classList.remove('active');
+                }
+                editingMsgId = null;
+                editingMsgBubble = null;
+                editingImageUrl = null;
+            };
+
+            if (cancelEditBtn) {
+                cancelEditBtn.addEventListener('click', closeEditModal);
+            }
+
+            if (editOverlay) {
+                editOverlay.addEventListener('click', (e) => {
+                    if (e.target === editOverlay) closeEditModal();
+                });
+            }
+
+            if (saveEditBtn) {
+                saveEditBtn.addEventListener('click', async () => {
+                    const idToEdit = editingMsgId;
+                    const elemToEdit = editingMsgBubble;
+                    const newRawText = editMessageTextInput.value.trim();
+                    const rawVideoUrl = editVideoUrlInput.value.trim();
+
+                    let newVideoEmbedUrl = null;
+                    if (rawVideoUrl) {
+                        newVideoEmbedUrl = extractDriveEmbedUrl(rawVideoUrl) || rawVideoUrl;
+                    }
+
+                    if (!newRawText && !newVideoEmbedUrl && !editingImageUrl) {
+                        alert('Announcement cannot be completely empty.');
+                        return;
+                    }
+
+                    let updatedFormatted = '';
+                    if (newVideoEmbedUrl) {
+                        updatedFormatted = `[VIDEO:${newVideoEmbedUrl}]`;
+                    }
+                    if (editingImageUrl) {
+                        updatedFormatted = (updatedFormatted ? updatedFormatted + '\n' : '') + `[IMAGE:${editingImageUrl}]`;
+                    }
+                    if (newRawText) {
+                        updatedFormatted = (updatedFormatted ? updatedFormatted + '\n' : '') + newRawText;
+                    }
+
+                    saveEditBtn.disabled = true;
+                    saveEditBtn.textContent = 'Saving...';
+
+                    try {
+                        if (supabase && idToEdit) {
+                            const { error } = await supabase
+                                .from('community_messages')
+                                .update({ message_text: updatedFormatted })
+                                .eq('id', idToEdit);
+
+                            if (error) {
+                                console.error("Error updating announcement in database:", error);
+                                alert("Failed to save changes: " + error.message);
+                                saveEditBtn.disabled = false;
+                                saveEditBtn.textContent = 'Save Changes';
+                                return;
+                            }
+                        }
+
+                        // Update DOM bubble dynamically
+                        if (elemToEdit) {
+                            const bodyBox = elemToEdit.querySelector('.message-body-box');
+                            if (bodyBox) {
+                                let videoCardHTML = '';
+                                if (newVideoEmbedUrl) {
+                                    videoCardHTML = `
+                                        <div class="announcement-video-card" data-video-url="${escapeHTML(newVideoEmbedUrl)}">
+                                            <div class="video-card-left">
+                                                <div class="video-card-icon-wrap">
+                                                    <i data-lucide="film"></i>
+                                                </div>
+                                                <div class="video-card-info">
+                                                    <span class="video-card-tag"><span class="live-dot"></span> Video Broadcast</span>
+                                                    <span class="video-card-title">Primeverse Video</span>
+                                                </div>
+                                            </div>
+                                            <button type="button" class="btn-view-video" title="Play Video in Full Screen">
+                                                <i data-lucide="play"></i>
+                                                <span>View Video</span>
+                                            </button>
+                                        </div>
+                                    `;
+                                }
+
+                                let imageCardHTML = '';
+                                if (editingImageUrl) {
+                                    imageCardHTML = `
+                                        <div class="chat-message-image-card">
+                                            <img src="${escapeHTML(editingImageUrl)}" alt="Announcement Chart / Photo" loading="lazy" />
+                                            <div class="chat-message-image-overlay">
+                                                <i data-lucide="maximize-2"></i>
+                                                <span>Click to zoom</span>
+                                            </div>
+                                        </div>
+                                    `;
+                                }
+
+                                let textHTML = newRawText ? `<p class="chat-message-paragraph">${escapeHTML(newRawText)}</p>` : '';
+                                bodyBox.innerHTML = `${videoCardHTML}${imageCardHTML}${textHTML}`;
+
+                                if (newVideoEmbedUrl) {
+                                    const vidCard = bodyBox.querySelector('.announcement-video-card');
+                                    if (vidCard) {
+                                        vidCard.addEventListener('click', () => {
+                                            window.openVideoFullscreenModal(newVideoEmbedUrl);
+                                        });
+                                    }
+                                }
+
+                                if (editingImageUrl) {
+                                    const imgCard = bodyBox.querySelector('.chat-message-image-card');
+                                    if (imgCard) {
+                                        imgCard.addEventListener('click', () => {
+                                            window.openZoomModal(editingImageUrl);
+                                        });
+                                    }
+                                }
+                            }
+
+                            // Re-bind edit button with updated values
+                            const editBtn = elemToEdit.querySelector('.msg-edit-btn');
+                            if (editBtn) {
+                                const newEditBtn = editBtn.cloneNode(true);
+                                editBtn.parentNode.replaceChild(newEditBtn, editBtn);
+                                newEditBtn.addEventListener('click', (e) => {
+                                    e.stopPropagation();
+                                    openEditModal(idToEdit, elemToEdit, newRawText, newVideoEmbedUrl, editingImageUrl);
+                                });
+                            }
+
+                            if (window.lucide) window.lucide.createIcons();
+                        }
+
+                        closeEditModal();
+                    } catch (err) {
+                        console.error("Exception updating message:", err);
+                        alert("Error updating message. Please try again.");
+                    } finally {
+                        saveEditBtn.disabled = false;
+                        saveEditBtn.textContent = 'Save Changes';
+                    }
+                });
+            }
+
             // Apply Admin Gating Layout on input bar area
             if (!isAdmin && chatInputArea) {
                 chatInputArea.innerHTML = `
@@ -797,7 +2253,8 @@
             }
 
             const escapeHTML = (str) => {
-                return str.replace(/[&<>'"]/g, 
+                if (!str) return '';
+                return String(str).replace(/[&<>'"]/g, 
                     tag => ({
                         '&': '&amp;',
                         '<': '&lt;',
@@ -809,7 +2266,7 @@
             };
 
             // Render a message in the chat feed
-            const renderMessage = (senderName, senderTitle, text, dateObj) => {
+            const renderMessage = (senderName, senderTitle, text, dateObj, msgId, senderEmail) => {
                 let hours = dateObj.getHours();
                 let minutes = dateObj.getMinutes();
                 const ampm = hours >= 12 ? 'PM' : 'AM';
@@ -826,8 +2283,80 @@
                     .toUpperCase()
                     .substring(0, 2) || 'AD';
 
+                let rawText = text || '';
+                let videoUrl = null;
+                let imageUrl = null;
+
+                // Parse potential video tag [VIDEO:url]
+                const vidMatch = rawText.match(/\[VIDEO:(.*?)\]/i);
+                if (vidMatch) {
+                    videoUrl = vidMatch[1].trim();
+                    rawText = rawText.replace(/\[VIDEO:.*?\]/i, '').trim();
+                }
+
+                // Parse potential image tag [IMAGE:url]
+                const imgMatch = rawText.match(/\[IMAGE:(.*?)\]/i);
+                if (imgMatch) {
+                    imageUrl = imgMatch[1].trim();
+                    rawText = rawText.replace(/\[IMAGE:.*?\]/i, '').trim();
+                }
+
                 const msgBubble = document.createElement('div');
                 msgBubble.className = 'message-bubble dynamic-announcement';
+                if (msgId) {
+                    msgBubble.setAttribute('data-id', msgId);
+                }
+
+                const adminActionBtnsHTML = isAdmin ? `
+                    <button class="msg-edit-btn" title="Edit announcement" aria-label="Edit announcement">
+                        <i data-lucide="pencil"></i>
+                    </button>
+                    <button class="msg-delete-btn" title="Delete announcement" aria-label="Delete announcement">
+                        <i data-lucide="trash-2"></i>
+                    </button>
+                ` : '';
+
+                let videoCardHTML = '';
+                if (videoUrl) {
+                    videoCardHTML = `
+                        <div class="announcement-video-card" data-video-url="${escapeHTML(videoUrl)}">
+                            <div class="video-card-left">
+                                <div class="video-card-icon-wrap">
+                                    <i data-lucide="film"></i>
+                                </div>
+                                <div class="video-card-info">
+                                    <span class="video-card-tag"><span class="live-dot"></span> Video Broadcast</span>
+                                    <span class="video-card-title">Primeverse Video</span>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-view-video" title="Play Video in Full Screen">
+                                <i data-lucide="play"></i>
+                                <span>View Video</span>
+                            </button>
+                        </div>
+                    `;
+                }
+
+                let imageCardHTML = '';
+                if (imageUrl) {
+                    imageCardHTML = `
+                        <div class="chat-message-image-card">
+                            <img src="${escapeHTML(imageUrl)}" alt="Announcement Chart / Photo" loading="lazy" />
+                            <div class="chat-message-image-overlay">
+                                <i data-lucide="maximize-2"></i>
+                                <span>Click to zoom</span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                let textHTML = rawText ? `<p class="chat-message-paragraph">${escapeHTML(rawText)}</p>` : '';
+
+                // Only show FOUNDER badge for ganeshkumar934291@gmail.com
+                const isFounder = (senderEmail && senderEmail.trim().toLowerCase() === 'ganeshkumar934291@gmail.com') ||
+                                  (!senderEmail && senderName && senderName.trim().toLowerCase().includes('ganesh'));
+                const senderTitleHTML = isFounder ? `<span class="sender-title">FOUNDER</span>` : '';
+
                 msgBubble.innerHTML = `
                     <div class="sender-avatar-container">${initials}</div>
                     <div class="message-content-wrapper">
@@ -836,14 +2365,52 @@
                                 <span>${escapeHTML(senderName)}</span>
                                 <span class="sender-badge-verified"><i data-lucide="check-circle-2"></i></span>
                             </span>
-                            <span class="sender-title">${escapeHTML(senderTitle)}</span>
+                            ${senderTitleHTML}
                             <span class="message-timestamp">${timeString}</span>
+                            ${adminActionBtnsHTML}
                         </div>
                         <div class="message-body-box">
-                            <p>${escapeHTML(text)}</p>
+                            ${videoCardHTML}
+                            ${imageCardHTML}
+                            ${textHTML}
                         </div>
                     </div>
                 `;
+
+                if (videoUrl) {
+                    const vidCard = msgBubble.querySelector('.announcement-video-card');
+                    if (vidCard) {
+                        vidCard.addEventListener('click', (e) => {
+                            window.openVideoFullscreenModal(videoUrl);
+                        });
+                    }
+                }
+
+                if (imageUrl) {
+                    const imgCard = msgBubble.querySelector('.chat-message-image-card');
+                    if (imgCard) {
+                        imgCard.addEventListener('click', () => {
+                            window.openZoomModal(imageUrl);
+                        });
+                    }
+                }
+
+                if (isAdmin) {
+                    const editBtn = msgBubble.querySelector('.msg-edit-btn');
+                    if (editBtn) {
+                        editBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            openEditModal(msgId, msgBubble, rawText, videoUrl, imageUrl);
+                        });
+                    }
+                    const delBtn = msgBubble.querySelector('.msg-delete-btn');
+                    if (delBtn) {
+                        delBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            openDeleteModal(msgId, msgBubble);
+                        });
+                    }
+                }
                 
                 chatFeed.appendChild(msgBubble);
                 chatFeed.scrollTop = chatFeed.scrollHeight;
@@ -892,7 +2459,7 @@
 
                                         finalName = finalName || msg.sender_name;
                                         
-                                        renderMessage(finalName, msg.sender_title, msg.message_text, new Date(msg.created_at));
+                                        renderMessage(finalName, msg.sender_title, msg.message_text, new Date(msg.created_at), msg.id, msg.sender_email);
                                     });
                                 } else {
                                     console.error("Error loading community messages:", error);
@@ -921,6 +2488,194 @@
             if (isAdmin) {
                 const messageInput = document.getElementById('messageInput');
                 const sendBtn = document.getElementById('sendBtn');
+                const chatAttachBtn = document.getElementById('chatAttachBtn');
+                const announcementImageInput = document.getElementById('announcementImageInput');
+                const chatAttachmentPreview = document.getElementById('chatAttachmentPreview');
+                const chatAttachmentThumb = document.getElementById('chatAttachmentThumb');
+                const chatAttachmentName = document.getElementById('chatAttachmentName');
+                const chatAttachmentSize = document.getElementById('chatAttachmentSize');
+                const chatAttachmentRemoveBtn = document.getElementById('chatAttachmentRemoveBtn');
+
+                // Google Drive Video Link elements
+                const chatVideoLinkBtn = document.getElementById('chatVideoLinkBtn');
+                const driveVideoModalOverlay = document.getElementById('driveVideoModalOverlay');
+                const driveVideoUrlInput = document.getElementById('driveVideoUrlInput');
+                const cancelDriveVideoBtn = document.getElementById('cancelDriveVideoBtn');
+                const confirmDriveVideoBtn = document.getElementById('confirmDriveVideoBtn');
+                const chatVideoPreview = document.getElementById('chatVideoPreview');
+                const chatVideoName = document.getElementById('chatVideoName');
+                const chatVideoUrlLabel = document.getElementById('chatVideoUrlLabel');
+                const chatVideoRemoveBtn = document.getElementById('chatVideoRemoveBtn');
+
+                let selectedPhotoFile = null;
+                let selectedPhotoBase64 = null;
+                let selectedDriveVideoEmbedUrl = null;
+
+                const clearPhotoAttachment = () => {
+                    selectedPhotoFile = null;
+                    selectedPhotoBase64 = null;
+                    if (announcementImageInput) announcementImageInput.value = '';
+                    if (chatAttachmentPreview) chatAttachmentPreview.style.display = 'none';
+                    if (chatAttachBtn) chatAttachBtn.classList.remove('has-file');
+                };
+
+                const clearVideoAttachment = () => {
+                    selectedDriveVideoEmbedUrl = null;
+                    if (driveVideoUrlInput) driveVideoUrlInput.value = '';
+                    if (chatVideoPreview) chatVideoPreview.style.display = 'none';
+                    if (chatVideoLinkBtn) chatVideoLinkBtn.classList.remove('has-link');
+                };
+
+                // Helper to parse Google Drive link to embed /preview URL
+                const extractDriveEmbedUrl = (rawUrl) => {
+                    if (!rawUrl) return null;
+                    const url = rawUrl.trim();
+
+                    // Pattern 1: /file/d/{FILE_ID}/
+                    const fileIdMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+                    if (fileIdMatch && fileIdMatch[1]) {
+                        return `https://drive.google.com/file/d/${fileIdMatch[1]}/preview`;
+                    }
+
+                    // Pattern 2: id={FILE_ID} (e.g. drive.google.com/open?id=... or /uc?id=...)
+                    const idParamMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+                    if (idParamMatch && idParamMatch[1]) {
+                        return `https://drive.google.com/file/d/${idParamMatch[1]}/preview`;
+                    }
+
+                    // Already a preview link
+                    if (url.includes('drive.google.com') && url.includes('/preview')) {
+                        return url;
+                    }
+
+                    // Direct video or iframe compatible URL fallback
+                    if (url.startsWith('http://') || url.startsWith('https://')) {
+                        return url;
+                    }
+
+                    return null;
+                };
+
+                const openDriveModal = () => {
+                    if (driveVideoModalOverlay) {
+                        driveVideoModalOverlay.classList.add('active');
+                        if (driveVideoUrlInput) {
+                            setTimeout(() => driveVideoUrlInput.focus(), 100);
+                        }
+                    }
+                };
+
+                const closeDriveModal = () => {
+                    if (driveVideoModalOverlay) {
+                        driveVideoModalOverlay.classList.remove('active');
+                    }
+                };
+
+                if (chatVideoLinkBtn) {
+                    chatVideoLinkBtn.addEventListener('click', openDriveModal);
+                }
+
+                if (cancelDriveVideoBtn) {
+                    cancelDriveVideoBtn.addEventListener('click', closeDriveModal);
+                }
+
+                if (driveVideoModalOverlay) {
+                    driveVideoModalOverlay.addEventListener('click', (e) => {
+                        if (e.target === driveVideoModalOverlay) closeDriveModal();
+                    });
+                }
+
+                if (confirmDriveVideoBtn && driveVideoUrlInput) {
+                    confirmDriveVideoBtn.addEventListener('click', () => {
+                        const inputVal = driveVideoUrlInput.value.trim();
+                        if (!inputVal) {
+                            alert('Please paste a valid Google Drive video link.');
+                            return;
+                        }
+
+                        const embedUrl = extractDriveEmbedUrl(inputVal);
+                        if (!embedUrl) {
+                            alert('Invalid Google Drive URL format. Please paste a link like: https://drive.google.com/file/d/FILE_ID/view');
+                            return;
+                        }
+
+                        selectedDriveVideoEmbedUrl = embedUrl;
+                        if (chatVideoName) chatVideoName.textContent = 'Primeverse Video Ready';
+                        if (chatVideoUrlLabel) {
+                            chatVideoUrlLabel.textContent = embedUrl.length > 40 ? embedUrl.substring(0, 38) + '...' : embedUrl;
+                        }
+                        if (chatVideoPreview) chatVideoPreview.style.display = 'flex';
+                        if (chatVideoLinkBtn) chatVideoLinkBtn.classList.add('has-link');
+
+                        closeDriveModal();
+                        if (window.lucide) window.lucide.createIcons();
+                    });
+
+                    driveVideoUrlInput.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            confirmDriveVideoBtn.click();
+                        }
+                    });
+                }
+
+                if (chatVideoRemoveBtn) {
+                    chatVideoRemoveBtn.addEventListener('click', clearVideoAttachment);
+                }
+
+                const handlePhotoSelected = (file) => {
+                    if (!file || !file.type.startsWith('image/')) return;
+                    selectedPhotoFile = file;
+
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        selectedPhotoBase64 = e.target.result;
+                        if (chatAttachmentThumb) chatAttachmentThumb.src = selectedPhotoBase64;
+                        if (chatAttachmentName) chatAttachmentName.textContent = file.name || 'photo.png';
+                        if (chatAttachmentSize) {
+                            const sizeInKb = (file.size / 1024).toFixed(1);
+                            chatAttachmentSize.textContent = sizeInKb > 1024 ? `${(sizeInKb/1024).toFixed(1)} MB` : `${sizeInKb} KB`;
+                        }
+                        if (chatAttachmentPreview) chatAttachmentPreview.style.display = 'flex';
+                        if (chatAttachBtn) chatAttachBtn.classList.add('has-file');
+                    };
+                    reader.readAsDataURL(file);
+                };
+
+                if (chatAttachBtn && announcementImageInput) {
+                    chatAttachBtn.addEventListener('click', () => {
+                        announcementImageInput.click();
+                    });
+
+                    announcementImageInput.addEventListener('change', (e) => {
+                        if (e.target.files && e.target.files[0]) {
+                            handlePhotoSelected(e.target.files[0]);
+                        }
+                    });
+                }
+
+                if (chatAttachmentRemoveBtn) {
+                    chatAttachmentRemoveBtn.addEventListener('click', clearPhotoAttachment);
+                }
+
+                // Clipboard Paste support (Ctrl+V) on messageInput
+                if (messageInput) {
+                    messageInput.addEventListener('paste', (e) => {
+                        const items = (e.clipboardData || window.clipboardData)?.items;
+                        if (items) {
+                            for (let i = 0; i < items.length; i++) {
+                                if (items[i].type.indexOf('image') !== -1) {
+                                    const blob = items[i].getAsFile();
+                                    if (blob) {
+                                        handlePhotoSelected(blob);
+                                        e.preventDefault();
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
 
                 const triggerEmailBroadcast = (msg) => {
                     let apiUrl = '/api/send-broadcast';
@@ -928,6 +2683,39 @@
                         apiUrl = 'http://127.0.0.1:8000/api/send-broadcast';
                     }
                     
+                    // Prepare clean email message text by stripping raw [VIDEO:...]/[IMAGE:...] tags and Drive links
+                    let rawText = msg.message_text || '';
+                    let hasVideo = /\[VIDEO:.*?\]/i.test(rawText) || /drive\.google\.com/i.test(rawText);
+                    let hasImage = /\[IMAGE:.*?\]/i.test(rawText);
+                    let cleanText = rawText
+                        .replace(/\[VIDEO:.*?\]/gi, '')
+                        .replace(/\[IMAGE:.*?\]/gi, '')
+                        .replace(/https?:\/\/drive\.google\.com\/[^\s]+/gi, '')
+                        .trim();
+
+                    let prefix = '';
+                    if (hasVideo && hasImage) {
+                        prefix = 'Video and image announcement has been posted.';
+                    } else if (hasVideo) {
+                        prefix = 'Video has been posted.';
+                    } else if (hasImage) {
+                        prefix = 'Photo announcement has been posted.';
+                    }
+
+                    let emailBody = '';
+                    if (prefix && cleanText) {
+                        emailBody = `${prefix}\n\n${cleanText}`;
+                    } else if (prefix) {
+                        emailBody = prefix;
+                    } else {
+                        emailBody = cleanText || 'A new announcement has been posted.';
+                    }
+
+                    const emailPayload = {
+                        ...msg,
+                        message_text: emailBody
+                    };
+
                     const sendReq = (url) => {
                         return fetch(url, {
                             method: 'POST',
@@ -937,7 +2725,7 @@
                             body: JSON.stringify({
                                 type: 'INSERT',
                                 table: 'community_messages',
-                                record: msg
+                                record: emailPayload
                             })
                         });
                     };
@@ -959,46 +2747,131 @@
 
                 const postMessage = async () => {
                     const text = messageInput.value.trim();
-                    if (!text) return;
+                    if (!text && !selectedPhotoFile && !selectedPhotoBase64 && !selectedDriveVideoEmbedUrl) return;
 
-                    const senderName = localStorage.getItem('userName') || 'Harish Ramanan';
-                    const senderTitle = 'Founder';
+                    const originalBtnHtml = sendBtn.innerHTML;
+                    sendBtn.disabled = true;
+                    sendBtn.innerHTML = '<div class="spinner-mini" style="border-top-color:#000;width:18px;height:18px;margin:auto;"></div>';
 
-                    const newMsg = {
-                        sender_name: senderName,
-                        sender_email: loggedInEmail,
-                        sender_title: senderTitle,
-                        message_text: text
-                    };
+                    try {
+                        let uploadedImageUrl = null;
 
-                    // Save to Supabase
-                    if (supabase) {
-                        const { error } = await supabase
-                            .from('community_messages')
-                            .insert([newMsg]);
+                        // 1. Upload photo to Supabase storage if selected
+                        if (selectedPhotoFile) {
+                            if (supabase) {
+                                try {
+                                    const fileExt = (selectedPhotoFile.name || 'png').split('.').pop() || 'png';
+                                    const fileName = `announcement_${Date.now()}_${Math.random().toString(36).substring(2, 8)}.${fileExt}`;
+                                    const filePath = `announcements/${fileName}`;
 
-                        if (error) {
-                            console.error("Error saving message:", error);
-                            alert("Failed to broadcast message: " + error.message);
-                            return;
+                                    const { data: uploadData, error: uploadError } = await supabase.storage
+                                        .from('concept-support')
+                                        .upload(filePath, selectedPhotoFile);
+
+                                    if (!uploadError && uploadData) {
+                                        const { data: publicUrlData } = supabase.storage
+                                             .from('concept-support')
+                                            .getPublicUrl(filePath);
+                                        if (publicUrlData && publicUrlData.publicUrl) {
+                                            uploadedImageUrl = publicUrlData.publicUrl;
+                                        }
+                                    } else {
+                                        console.warn("Storage upload failed, falling back to base64:", uploadError);
+                                    }
+                                } catch (err) {
+                                    console.error("Storage upload exception:", err);
+                                }
+                            }
+
+                            if (!uploadedImageUrl) {
+                                uploadedImageUrl = selectedPhotoBase64;
+                            }
                         }
-                        
-                        // Trigger email broadcast
-                        triggerEmailBroadcast(newMsg);
-                    } else {
-                        // Fallback email trigger if Supabase is offline/local
-                        triggerEmailBroadcast(newMsg);
-                    }
 
-                    // Render locally
-                    renderMessage(senderName, senderTitle, text, new Date());
-                    messageInput.value = '';
+                        let formattedText = '';
+                        if (selectedDriveVideoEmbedUrl) {
+                            formattedText = `[VIDEO:${selectedDriveVideoEmbedUrl}]`;
+                        }
+                        if (uploadedImageUrl) {
+                            formattedText = (formattedText ? formattedText + '\n' : '') + `[IMAGE:${uploadedImageUrl}]`;
+                        }
+                        if (text) {
+                            formattedText = (formattedText ? formattedText + '\n' : '') + text;
+                        }
+
+                        const senderName = localStorage.getItem('userName') || 'Admin';
+                        const isFounder = (loggedInEmail && loggedInEmail.trim().toLowerCase() === 'ganeshkumar934291@gmail.com');
+                        const senderTitle = isFounder ? 'Founder' : '';
+
+                        const newMsg = {
+                            sender_name: senderName,
+                            sender_email: loggedInEmail,
+                            sender_title: senderTitle,
+                            message_text: formattedText
+                        };
+
+                        let insertedId = null;
+
+                        // Save to Supabase
+                        if (supabase) {
+                            const { data, error } = await supabase
+                                .from('community_messages')
+                                .insert([newMsg])
+                                .select();
+
+                            if (error) {
+                                console.error("Error saving message:", error);
+                                alert("Failed to broadcast message: " + error.message);
+                                return;
+                            }
+                            
+                            if (data && data[0]) {
+                                insertedId = data[0].id;
+                            }
+
+                            // Trigger email broadcast
+                            triggerEmailBroadcast(newMsg);
+                        } else {
+                            // Fallback email trigger if Supabase is offline/local
+                            triggerEmailBroadcast(newMsg);
+                        }
+
+                        // Render locally
+                        renderMessage(senderName, senderTitle, formattedText, new Date(), insertedId, loggedInEmail);
+                        messageInput.value = '';
+                        messageInput.style.height = '24px';
+                        clearPhotoAttachment();
+                        clearVideoAttachment();
+                    } catch (postErr) {
+                        console.error("Failed to post announcement:", postErr);
+                        alert("Failed to post announcement. Please try again.");
+                    } finally {
+                        sendBtn.disabled = false;
+                        sendBtn.innerHTML = originalBtnHtml;
+                        if (window.lucide) window.lucide.createIcons();
+                    }
+                };
+
+                const autoResizeInput = () => {
+                    if (!messageInput) return;
+                    messageInput.style.height = 'auto';
+                    const newHeight = Math.min(messageInput.scrollHeight, 140);
+                    messageInput.style.height = Math.max(24, newHeight) + 'px';
                 };
 
                 if (messageInput) {
+                    messageInput.addEventListener('input', autoResizeInput);
+
                     messageInput.addEventListener('keydown', (e) => {
                         if (e.key === 'Enter') {
-                            postMessage();
+                            if (e.shiftKey) {
+                                // Shift+Enter: let browser insert new line, then auto-resize
+                                setTimeout(autoResizeInput, 0);
+                            } else {
+                                // Enter alone: send message
+                                e.preventDefault();
+                                postMessage();
+                            }
                         }
                     });
                 }
