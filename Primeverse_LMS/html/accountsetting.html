@@ -1164,7 +1164,7 @@
                     navMentorship.style.display = 'flex';
                     // Lock icon evaluation for Pro Mentorship (locked until Day 18 complete / Day 19)
                     const enrollDateStr = localStorage.getItem('enrollDate');
-                    let currentDay = parseInt(localStorage.getItem('currentDay')) || 11;
+                    let currentDay = parseInt(localStorage.getItem('currentDay')) || 1;
                     if (!localStorage.getItem('currentDay')) {
                         if (enrollDateStr) {
                             const enrollDate = new Date(enrollDateStr);
@@ -1189,6 +1189,16 @@
                             navJournal.innerHTML = '<i data-lucide="lock"></i> Execution Journal';
                         } else {
                             navJournal.innerHTML = '<i data-lucide="book-marked"></i> Execution Journal';
+                        }
+                    }
+
+                    // Community Sidebar Lock Evaluation (Requires Stage 18)
+                    const navCommunity = document.getElementById('nav-community');
+                    if (navCommunity) {
+                        if (currentDay < 18) {
+                            navCommunity.innerHTML = '<i data-lucide="lock"></i> PrimeVerse Community';
+                        } else {
+                            navCommunity.innerHTML = '<i data-lucide="users"></i> PrimeVerse Community';
                         }
                     }
 

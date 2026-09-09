@@ -7493,8 +7493,26 @@
 
                 // Execution Journal Sidebar Lock Evaluation
                 if (navJournal) {
-                    navJournal.innerHTML = '<i data-lucide="book-marked"></i> Execution Journal';
+                    if (currentDay < 13) {
+                        navJournal.innerHTML = '<i data-lucide="lock"></i> Execution Journal';
+                    } else {
+                        navJournal.innerHTML = '<i data-lucide="book-marked"></i> Execution Journal';
+                    }
                     navJournal.onclick = null;
+                }
+
+                // Community Sidebar Lock Evaluation (Requires Stage 18)
+                const navCommunity = document.getElementById('nav-community');
+                if (navCommunity) {
+                    if (currentDay < 18) {
+                        navCommunity.innerHTML = '<i data-lucide="lock"></i> PrimeVerse Community';
+                    } else {
+                        navCommunity.innerHTML = '<i data-lucide="users"></i> PrimeVerse Community';
+                    }
+                }
+
+                if (window.lucide) {
+                    window.lucide.createIcons();
                 }
 
                 const initialLessonData = lessonsDatabase[currentDay] || lessonsDatabase[1];

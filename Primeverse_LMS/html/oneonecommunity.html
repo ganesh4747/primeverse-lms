@@ -1630,6 +1630,10 @@
                 if (currentDay < 13 && navJournal) {
                     navJournal.innerHTML = '<i data-lucide="lock"></i> Execution Journal';
                 }
+                const navCommunity = document.getElementById('nav-community');
+                if (currentDay < 18 && navCommunity) {
+                    navCommunity.innerHTML = '<i data-lucide="lock"></i> PrimeVerse Community';
+                }
                 if (window.lucide) window.lucide.createIcons();
             }
 

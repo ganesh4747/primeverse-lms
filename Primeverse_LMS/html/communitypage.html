@@ -48,6 +48,17 @@
             margin-bottom: 2rem;
         }
 
+        @keyframes pulse-gold {
+            0%, 100% {
+                box-shadow: 0 0 25px rgba(212, 175, 55, 0.2);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(212, 175, 55, 0.45);
+                transform: scale(1.04);
+            }
+        }
+
         .nav-menu {
             display: flex;
             flex-direction: column;
@@ -1452,6 +1463,48 @@
             </button>
         </div>
 
+        <!-- Center Lock Glass Overlay (Visible when locked / current stage < 18) -->
+        <div id="communityLockOverlay"
+            style="display: none; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - 4rem); background: rgba(5, 7, 12, 0.98); backdrop-filter: blur(35px) saturate(100%); -webkit-backdrop-filter: blur(35px) saturate(100%); z-index: 20; padding: 2.5rem 1.5rem; border-radius: 24px; margin: 1rem; border: 1px solid var(--glass-border); text-align: center;">
+            <div
+                style="width: 84px; height: 84px; background: rgba(212, 175, 55, 0.08); border: 1.5px solid rgba(212, 175, 55, 0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem; box-shadow: 0 0 35px rgba(212, 175, 55, 0.25); animation: pulse-gold 2s infinite;">
+                <i data-lucide="lock"
+                    style="width: 38px; height: 38px; color: var(--gold); filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.5));"></i>
+            </div>
+
+            <div>
+                <span
+                    style="background: rgba(212, 175, 55, 0.1); border-color: rgba(212, 175, 55, 0.25); color: var(--gold); margin-bottom: 1rem; text-transform: uppercase; font-weight: 800; font-size: 0.75rem; letter-spacing: 1px; display: inline-block; padding: 6px 14px; border-radius: 6px; border: 1px solid;">
+                    Stage 18 Requirement
+                </span>
+            </div>
+
+            <h2
+                style="font-size: 2rem; margin-bottom: 0.5rem; text-shadow: 0 0 20px rgba(0,0,0,0.5); color: var(--white); text-transform: uppercase; font-weight: 900; letter-spacing: 0.5px;">
+                Community Locked</h2>
+            <p
+                style="color: #cbd5e1; font-size: 0.92rem; font-weight: 600; text-align: center; max-width: 420px; margin-bottom: 1.5rem; line-height: 1.6; text-shadow: 0 1px 4px rgba(0,0,0,0.5);">
+                Access to the exclusive PrimeVerse Community unlocks when you reach Stage 18 of the Mastery Program. Complete your daily execution modules to unlock.
+            </p>
+
+            <!-- Mini Progress bar inside overlay -->
+            <div
+                style="width: 100%; max-width: 280px; background: rgba(255,255,255,0.05); border-radius: 10px; height: 6px; overflow: hidden; margin-bottom: 0.75rem; border: 1px solid rgba(255,255,255,0.05);">
+                <div id="communityOverlayBar"
+                    style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--gold), #f3e5ab); box-shadow: 0 0 10px rgba(212, 175, 55, 0.5); transition: width 0.4s ease;">
+                </div>
+            </div>
+            <p id="communityOverlayText"
+                style="color: #94a3b8; font-size: 0.8rem; font-weight: 700; margin-bottom: 1.5rem; text-shadow: 0 1px 2px rgba(0,0,0,0.5);">
+                Stage 1 of 18 (17 stages remaining)
+            </p>
+
+            <a href="dashboard.html"
+                style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #FFDF00 0%, #D4AF37 50%, #AA771C 100%); color: #050E1C; font-weight: 800; font-size: 0.85rem; padding: 10px 22px; border-radius: 8px; text-decoration: none; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 4px 15px rgba(212, 175, 55, 0.35); transition: all 0.2s;">
+                <i data-lucide="layout-dashboard" style="width: 16px; height: 16px;"></i> Return to Dashboard
+            </a>
+        </div>
+
         <!-- Community Page Content -->
         <div class="community-container">
             <!-- Center Chat Panel -->
@@ -1917,7 +1970,7 @@
                     navMentorship.style.display = 'flex';
                     // Lock icon evaluation for Pro Mentorship (locked until Day 18 complete / Day 19)
                     const enrollDateStr = localStorage.getItem('enrollDate');
-                    let currentDay = parseInt(localStorage.getItem('currentDay')) || 11;
+                    let currentDay = parseInt(localStorage.getItem('currentDay')) || 1;
                     if (!localStorage.getItem('currentDay')) {
                         if (enrollDateStr) {
                             const enrollDate = new Date(enrollDateStr);
@@ -1942,6 +1995,44 @@
                             navJournal.innerHTML = '<i data-lucide="lock"></i> Execution Journal';
                         } else {
                             navJournal.innerHTML = '<i data-lucide="book-marked"></i> Execution Journal';
+                        }
+                    }
+
+                    // Community Page & Sidebar Locking Logic (Requires Stage 18)
+                    const isCommunityLocked = currentDay < 18;
+                    const communityOverlay = document.getElementById('communityLockOverlay');
+                    const communityContainer = document.querySelector('.community-container');
+                    const communityBar = document.getElementById('communityOverlayBar');
+                    const communityText = document.getElementById('communityOverlayText');
+                    const navCommunity = document.getElementById('nav-community');
+
+                    if (isCommunityLocked) {
+                        if (navCommunity) {
+                            navCommunity.innerHTML = '<i data-lucide="lock"></i> PrimeVerse Community';
+                        }
+                        if (communityOverlay) {
+                            communityOverlay.style.display = 'flex';
+                        }
+                        if (communityContainer) {
+                            communityContainer.style.display = 'none';
+                        }
+                        if (communityBar) {
+                            const percent = Math.min(100, Math.max(0, (currentDay / 18) * 100));
+                            communityBar.style.width = `${percent}%`;
+                        }
+                        if (communityText) {
+                            const remaining = 18 - currentDay;
+                            communityText.innerText = `Stage ${currentDay} of 18 (${remaining} stage${remaining > 1 ? 's' : ''} remaining)`;
+                        }
+                    } else {
+                        if (navCommunity) {
+                            navCommunity.innerHTML = '<i data-lucide="users"></i> PrimeVerse Community';
+                        }
+                        if (communityOverlay) {
+                            communityOverlay.style.display = 'none';
+                        }
+                        if (communityContainer) {
+                            communityContainer.style.display = 'flex';
                         }
                     }
 
