@@ -58,11 +58,13 @@ BEGIN
 
   PERFORM net.http_post(
     url := 'https://www.primeverseportal.pro/api/send-broadcast',
+    headers := jsonb_build_object('Content-Type', 'application/json'),
     body := json_build_object(
       'type', 'INSERT',
       'table', 'community_messages',
       'record', final_record
-    )::jsonb
+    )::jsonb,
+    timeout_milliseconds := 30000
   );
 
   RETURN NEW;

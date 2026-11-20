@@ -2769,9 +2769,12 @@
                 }
 
                 const triggerEmailBroadcast = (msg) => {
-                    let apiUrl = '/api/send-broadcast';
-                    if (window.location.origin.startsWith('file://') || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-                        apiUrl = 'http://127.0.0.1:8000/api/send-broadcast';
+                    const PROD_ENDPOINT = 'https://www.primeverseportal.pro/api/send-broadcast';
+                    let apiUrl = PROD_ENDPOINT;
+                    
+                    // If browsing directly on the production domain, use relative path to prevent unnecessary CORS preflight
+                    if (window.location.hostname === 'www.primeverseportal.pro' || window.location.hostname === 'primeverseportal.pro') {
+                        apiUrl = '/api/send-broadcast';
                     }
                     
                     // Prepare clean email message text by stripping raw [VIDEO:...]/[IMAGE:...] tags and Drive links
@@ -2823,15 +2826,16 @@
 
                     sendReq(apiUrl)
                     .then(response => {
-                        if (!response.ok && apiUrl !== '/api/send-broadcast') {
-                            return sendReq('/api/send-broadcast');
+                        if (!response.ok && apiUrl !== PROD_ENDPOINT) {
+                            console.warn("Primary broadcast endpoint failed (" + response.status + "), trying production endpoint...");
+                            return sendReq(PROD_ENDPOINT);
                         }
                         console.log("Community broadcast email triggered successfully:", response);
                     })
                     .catch(err => {
-                        console.error("Failed to trigger community broadcast email:", err);
-                        if (apiUrl !== '/api/send-broadcast') {
-                            sendReq('/api/send-broadcast').catch(e => console.error("Fallback trigger failed:", e));
+                        console.error("Failed to trigger community broadcast email via primary URL:", err);
+                        if (apiUrl !== PROD_ENDPOINT) {
+                            sendReq(PROD_ENDPOINT).catch(e => console.error("Production fallback trigger also failed:", e));
                         }
                     });
                 };
@@ -2921,7 +2925,7 @@
                             }
 
                             // Trigger email broadcast
-                            triggerEmailBroadcast(newMsg);
+                            triggerEmailBroadcast(data && data[0] ? data[0] : newMsg);
                         } else {
                             // Fallback email trigger if Supabase is offline/local
                             triggerEmailBroadcast(newMsg);

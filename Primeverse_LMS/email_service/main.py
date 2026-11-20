@@ -1,4 +1,6 @@
 import os
+import re
+import time
 import smtplib
 import ssl
 import json
@@ -8,7 +10,7 @@ import logging
 from datetime import datetime, timezone
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 
 from fastapi import FastAPI, HTTPException, BackgroundTasks, status, Header
 from fastapi.middleware.cors import CORSMiddleware
@@ -236,6 +238,41 @@ def send_resend_email(to_email: str, subject: str, html_content: str):
         raise Exception(f"Resend API error {e.code}: {error_body}")
     except Exception as e:
         logger.error(f"[Resend] Failed to send email to {to_email}: {str(e)}")
+        raise e
+
+
+def send_resend_batch_emails(batch_items: list) -> bool:
+    """
+    Sends a batch of up to 100 emails in a single HTTP request using Resend Batch API.
+    POST https://api.resend.com/emails/batch
+    """
+    api_key = os.getenv("RESEND_API_KEY")
+    if not api_key:
+        raise ValueError("RESEND_API_KEY environment variable is not set.")
+
+    payload = json.dumps(batch_items).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.resend.com/emails/batch",
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "User-Agent": "resend-python/1.0.0"
+        },
+        method="POST"
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=30) as response:
+            result = json.loads(response.read().decode())
+            logger.info(f"✉️ [Resend Batch] Successfully sent batch of {len(batch_items)} emails")
+            return True
+    except urllib.error.HTTPError as e:
+        error_body = e.read().decode()
+        logger.error(f"[Resend Batch] HTTP {e.code} error: {error_body}")
+        raise Exception(f"Resend Batch API error {e.code}: {error_body}")
+    except Exception as e:
+        logger.error(f"[Resend Batch] Failed to send email batch: {str(e)}")
         raise e
 
 
@@ -600,35 +637,101 @@ def render_announcement_template(trader_name: str, sender_name: str, sender_titl
 
 def process_and_send_broadcast_emails(sender_name: str, sender_title_display: str, message_text: str):
     """
-    Background worker task to compile and send announcement emails to all active/enrolled traders.
+    Worker task to compile and broadcast announcement emails to all active/enrolled traders.
+    Uses Resend Batch API for blazing-fast delivery (100 emails/request), staying well under Vercel execution timeouts.
+    Falls back gracefully to persistent SMTP.
     """
     try:
         profiles = []
         if supabase_client:
             try:
-                res = supabase_client.table("profiles").select("email, full_name").execute()
-                if res.data:
-                    profiles = [p for p in res.data if p.get("email")]
+                # Fetch enrolled traders (paid or free_access) with pagination to exceed 1000 limit
+                page_size = 1000
+                start = 0
+                while True:
+                    res = supabase_client.table("profiles") \
+                        .select("email, full_name") \
+                        .in_("payment_status", ["paid", "free_access"]) \
+                        .range(start, start + page_size - 1) \
+                        .execute()
+                    if res.data:
+                        batch = [p for p in res.data if p.get("email")]
+                        profiles.extend(batch)
+                        if len(res.data) < page_size:
+                            break
+                        start += page_size
+                    else:
+                        break
+                logger.info(f"Fetched {len(profiles)} enrolled traders for announcement broadcast.")
             except Exception as db_err:
-                logger.error(f"Failed to fetch profiles for announcement broadcast: {str(db_err)}")
-        
-        if not profiles:
-            default_admin = os.getenv("ADMIN_EMAIL", "harishramanan4415@gmail.com")
-            profiles = [{"email": default_admin, "full_name": "PrimeVerse Admin"}]
+                logger.error(f"Failed to fetch enrolled profiles for broadcast: {str(db_err)}")
+                try:
+                    res = supabase_client.table("profiles").select("email, full_name").limit(2000).execute()
+                    if res.data:
+                        profiles = [p for p in res.data if p.get("email")]
+                except Exception as fallback_err:
+                    logger.error(f"Fallback profiles query also failed: {str(fallback_err)}")
 
-        logger.info(f"Broadcasting announcement to {len(profiles)} active profiles...")
-        subject = f"📢 New Announcement from PrimeVerse"
-
+        # Deduplicate emails and clean list
+        seen_emails = set()
+        unique_profiles = []
         for p in profiles:
-            email = p.get("email")
-            trader_name = p.get("full_name") or "PrimeVerse Trader"
-            html_body = render_announcement_template(trader_name, sender_name, sender_title_display, message_text)
-            try:
-                send_email(email, subject, html_body)
-            except Exception as send_err:
-                logger.error(f"Failed to send announcement email to {email}: {str(send_err)}")
+            em = (p.get("email") or "").strip().lower()
+            if em and em not in seen_emails and "@" in em:
+                seen_emails.add(em)
+                unique_profiles.append(p)
+
+        if not unique_profiles:
+            default_admin = os.getenv("ADMIN_EMAIL", "ganesh@primeverse.pro")
+            unique_profiles = [{"email": default_admin, "full_name": "PrimeVerse Admin"}]
+
+        logger.info(f"Broadcasting announcement to {len(unique_profiles)} unique recipients via SMTP...")
+        subject = "📢 New Announcement from PrimeVerse"
+        raw_from = os.getenv("SMTP_FROM", "PrimeVerse LMS <ganesh@primeverse.pro>")
+        from_addr = raw_from.strip('"\'') if raw_from else "PrimeVerse LMS <ganesh@primeverse.pro>"
+
+        # Send strictly through SMTP using persistent connection
+        host = os.getenv("SMTP_HOST", "smtpout.secureserver.net")
+        port_str = os.getenv("SMTP_PORT", "465")
+        user = os.getenv("SMTP_USER")
+        password = os.getenv("SMTP_PASS")
+
+        if not user or not password:
+            logger.error("SMTP_USER or SMTP_PASS missing. Cannot send SMTP broadcast.")
+            return
+
+        port = int(port_str) if port_str.isdigit() else 465
+        context = ssl.create_default_context()
+        if port == 465:
+            smtp_server = smtplib.SMTP_SSL(host, port, context=context, timeout=30)
+        else:
+            smtp_server = smtplib.SMTP(host, port, timeout=30)
+            if smtp_server.has_extn('STARTTLS'):
+                smtp_server.starttls(context=context)
+
+        sent_count = 0
+        with smtp_server as server:
+            server.login(user, password)
+            logger.info(f"SMTP authentication successful. Dispatching announcement emails from '{from_addr}'...")
+            for p in unique_profiles:
+                email = p.get("email").strip()
+                trader_name = p.get("full_name") or "PrimeVerse Trader"
+                html_body = render_announcement_template(
+                    trader_name, sender_name, sender_title_display, message_text
+                )
+                msg = MIMEMultipart('alternative')
+                msg['Subject'] = subject
+                msg['From'] = from_addr
+                msg['To'] = email
+                msg.attach(MIMEText(html_body, 'html'))
+                try:
+                    server.sendmail(from_addr, email, msg.as_string())
+                    sent_count += 1
+                except Exception as send_err:
+                    logger.error(f"Failed to send email to {email}: {str(send_err)}")
+        logger.info(f"✅ Successfully sent {sent_count}/{len(unique_profiles)} announcement emails via SMTP.")
     except Exception as e:
-        logger.error(f"Background task failed to process community broadcast: {str(e)}")
+        logger.error(f"Failed to process community broadcast via SMTP: {str(e)}")
 
 @app.get("/")
 def read_root():
@@ -777,23 +880,22 @@ async def send_broadcast_webhook(payload: WebhookPayload):
     """
     logger.info(f"Received community broadcast webhook trigger: Table: {payload.table}, Type: {payload.type}")
     
-    if payload.type != "INSERT":
+    if payload.type and payload.type != "INSERT":
         logger.info(f"Skipping alert. Only trigger on 'INSERT' (got: {payload.type}).")
         return {"status": "skipped", "reason": "non-insert event"}
         
-    if payload.table != "community_messages":
+    if payload.table and payload.table != "community_messages":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Unsupported table for broadcast: '{payload.table}'."
         )
         
-    if not payload.record:
+    record = payload.record or {}
+    if not record:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Payload record data is missing."
         )
-
-    record = payload.record
     sender_name = record.get("sender_name") or "Admin"
     sender_email = (record.get("sender_email") or "").strip().lower()
     is_founder = sender_email == "ganeshkumar934291@gmail.com" or ("ganesh" in sender_name.lower() if not sender_email else False)

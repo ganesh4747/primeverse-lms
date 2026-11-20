@@ -412,14 +412,28 @@ const server = http.createServer(async (req, res) => {
                     try {
                         const { data, error } = await supabase
                             .from('profiles')
-                            .select('email, full_name');
+                            .select('email, full_name')
+                            .in('payment_status', ['paid', 'free_access']);
                         if (!error && data && data.length > 0) {
                             profiles = data.filter(p => p && p.email);
+                        } else {
+                            // Fallback if payment_status filter returned nothing
+                            const { data: allData } = await supabase.from('profiles').select('email, full_name').limit(1500);
+                            if (allData) profiles = allData.filter(p => p && p.email);
                         }
                     } catch (err) {
                         console.error('Failed to fetch profiles for broadcast:', err.message);
                     }
                 }
+
+                // Deduplicate emails
+                const seen = new Set();
+                profiles = profiles.filter(p => {
+                    const em = (p.email || '').toLowerCase().trim();
+                    if (!em || seen.has(em)) return false;
+                    seen.add(em);
+                    return true;
+                });
 
                 // If still empty, send to admin email as fallback
                 if (profiles.length === 0) {
